@@ -1,0 +1,180 @@
+"""A project written from scratch, with every kind of element, must compile,
+read back with the right blocks, and give back its pictures (extract).
+It needs no files: the pictures are made here.
+
+    python tests/new_project.py
+"""
+import os
+import shutil
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+from pills import blocks, container, extract, png, project  # noqa: E402
+
+
+def square(w, h, rgba):
+    return png.PNG(w, h, rgba=bytes(rgba) * (w * h))
+
+
+def write(d, rel, img):
+    path = os.path.join(d, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    png.write(path, img)
+
+
+def make_pictures(d):
+    write(d, "images/bg.png", square(212, 520, (10, 20, 30, 255)))
+    grad = bytearray()                      # many colours: must become 32 bit
+    for y in range(40):
+        for x in range(40):
+            grad += bytes((x * 6, y * 6, (x * y) % 256, 255))
+    write(d, "images/grad.png", png.PNG(40, 40, rgba=bytes(grad)))
+    for k in range(12):                     # 0-9, minus, decimal point
+        name = "%d.png" % k if k < 10 else ("dt_meno.png" if k == 10 else "dt_virgola.png")
+        write(d, "images/digits/" + name, square(20, 30, (255, 20 * k, 0, 255)))
+    for k in range(3):
+        write(d, "images/weather/%02d.png" % k, square(30, 30, (0, 80 * k, 255, 255)))
+    for k in range(12):                     # 1..12, not padded: 2 before 10
+        write(d, "images/anim/%d.png" % (k + 1), square(16, 16, (k * 20, 0, 0, 255)))
+    hand = bytearray(8 * 60 * 4)            # a hand pointing up, pivot at the bottom
+    for y in range(52):
+        for x in range(2, 6):
+            hand[(y * 8 + x) * 4:(y * 8 + x) * 4 + 4] = bytes((255, 255, 255, 255))
+    write(d, "images/hand.png", png.PNG(8, 60, rgba=bytes(hand)))
+    write(d, "images/unit.png", square(10, 30, (200, 200, 200, 255)))
+    write(d, "images/dot.png", square(6, 6, (255, 255, 0, 255)))
+    write(d, "images/slash.png", square(8, 30, (90, 90, 90, 255)))
+    write(d, "images/icon.png", square(24, 24, (0, 255, 0, 255)))
+
+
+PROJECT = {"pills": 1, "id": "123456789", "name": "Test", "faces": [
+    {"aod": False, "preview": "images/grad.png", "elements": [
+        {"type": "image", "x": 0, "y": 0, "image": "images/bg.png"},
+        {"type": "image", "x": 10, "y": 10, "image": "images/grad.png"},
+        {"type": "number", "x": 106, "y": 200, "data": "steps", "digits": 5,
+         "align": "center", "zeros": False, "images": "images/digits/", "spacing": 2},
+        {"type": "number", "x": 20, "y": 60, "data": "temperature", "digits": 2, "align": "left",
+         "images": "images/digits/", "unit": "images/unit.png", "angle": -12.5},
+        {"type": "number", "x": 106, "y": 420, "data": "distance", "digits": 30, "align": "center",
+         "images": "images/digits/"},
+        {"type": "image_list", "x": 150, "y": 60, "data": "weather", "images": "images/weather/",
+         "thresholds": [0, 1, 2]},
+        {"type": "hand", "x": 102, "y": 200, "data": "second", "image": "images/hand.png",
+         "pivot": [4, 56], "turn_value": 60, "turn_angle": 360, "rotate": 30},
+        {"type": "arc", "x": 0, "y": 0, "data": "battery", "texture": "images/grad.png",
+         "min": 0, "max": 100, "center": [100, 100], "start": -110, "span": 220,
+         "radius": 90, "width": 10, "flags": 1},
+        {"type": "arc", "x": 0, "y": 0, "data": "temperature", "texture": "images/grad.png",
+         "min_data": "temp_min", "max_data": "temp_max", "indicator": "images/dot.png",
+         "indicator_radius": 3, "center": [100, 100], "start": 0, "span": 90, "radius": 60,
+         "width": 6, "flags": 15},
+        {"type": "bar", "x": 0, "y": 480, "data": "battery", "texture": "images/grad.png",
+         "min": 0, "max": 100, "from": [5, 5], "to": [35, 5], "width": 6, "flags": 1},
+        {"type": "animation", "x": 180, "y": 10, "frames": "images/anim/", "interval": 80, "repeat": 0},
+        {"type": "jump", "x": 150, "y": 60, "name": "weatherCondition", "code": "030b1f02",
+         "image": "images/icon.png"},
+        {"type": "row", "x": 40, "y": 330, "name": "date", "app": 0x5213, "w": 0, "h": 0,
+         "flags": 0x120, "children": [
+             {"type": "number", "data": "day", "digits": 2, "zeros": True, "images": "images/digits/"},
+             {"type": "image", "image": "images/slash.png"},
+             {"type": "number", "data": "month", "digits": 2, "zeros": True, "images": "images/digits/"}]},
+        {"type": "slot", "x": 16, "y": 16, "slot": 0},
+        {"type": "system_widget", "x": 0, "y": 160, "hex": "00003000920c000000000000"}],
+     "slots": [{"choices": [
+         {"label": {"en": "Steps", "it": "Passi"}, "app": 4,
+          "elements": [{"type": "number", "x": 20, "y": 20, "data": "steps", "digits": 5,
+                        "images": "images/digits/"}]},
+         {"label": {"en": "Activity", "it": "Attività"}, "app": 0x1137, "touch": [120, 60],
+          "elements": [{"type": "image", "x": 16, "y": 16, "image": "images/icon.png"},
+                       {"type": "hand", "x": 60, "y": 20, "data": "steps_pct", "image": "images/hand.png",
+                        "pivot": [4, 56], "turn_value": 200, "turn_angle": 240}]}]}]},
+    {"aod": True, "elements": [
+        {"type": "number", "x": 106, "y": 200, "data": "hour", "digits": 2,
+         "align": "center", "zeros": True, "images": "images/digits/"}]}]}
+
+
+def kinds(face, sec):
+    out = {}
+    for e in face.sections[sec]:
+        k = blocks.decode(sec, e.data)["kind"]
+        out[k] = out.get(k, 0) + 1
+    return out
+
+
+def must_fail(d, change, words):
+    """A broken project must stop with a ProjectError (not a crash)."""
+    import json
+    proj = json.loads(json.dumps(PROJECT))
+    change(proj, d)
+    try:
+        project.compile_project(d, proj)
+    except project.ProjectError as e:
+        assert all(w in str(e) for w in words), str(e)
+        return
+    raise AssertionError("no error for %s" % words)
+
+
+def main():
+    d = tempfile.mkdtemp()
+    try:
+        make_pictures(d)
+        assert project.list_order(["10.png", "9.png", "dt_meno.png", "DT0.png"]) == \
+            ["9.png", "10.png", "DT0.png", "dt_meno.png"]
+        project.save(d, PROJECT)
+        c, warn = project.compile_project(d)
+        data = container.write(c)
+        c2 = container.read(data)
+        assert c2.gear == 6 and c2.long_faces and len(c2.faces) == 2 and c2.faces[1].aod == 1
+        f = c2.faces[0]
+        assert len(f.sections[container.ELEMENTS]) == 15
+        # the digits inside the row and inside the choice are widgets too
+        assert kinds(f, container.WIDGETS) == {"digits": 6, "imagelist": 1, "hand": 2, "arc": 2, "bar": 1}
+        assert kinds(f, container.T9) == {"jump": 1, "row": 1, "choice": 2}
+        assert kinds(f, container.GROUPS) == {"choices": 1, "system_widget": 1}
+        assert len(f.sections[container.ANIMS]) == 1 and len(f.sections[container.LABELS]) == 2
+        w = [blocks.decode(7, e.data) for e in f.sections[container.WIDGETS]]
+
+        def by(kind, code):
+            return [x for x in w if x["kind"] == kind and x["data"] == code]
+        assert sorted(x["low"] for x in by("digits", "0821")) == [1, 2]   # left (choice), centre
+        assert by("digits", "2031")[0]["angle"] == 3475                   # -12.5 degrees
+        assert by("digits", "1821")[0]["b2"] == 30                        # distance with the point
+        arcs = dict((x["length"], x) for x in w if x["kind"] == "arc")
+        assert arcs[40]["start"] == -1100 and arcs[40]["span"] == 2200 and arcs[52]["min_data"] == "2032"
+        assert by("hand", "1811")[0]["pivot_x"] != 4                      # turned by the compiler
+        row = [blocks.decode(9, e.data) for e in f.sections[container.T9]
+               if blocks.decode(9, e.data)["kind"] == "row"][0]
+        assert row["app"] == 0x5213 and len(row["children"]) == 3
+        fmt = dict((tuple(e.data[4:8]), e.data[0]) for e in f.sections[container.IMAGES])
+        assert fmt[(40, 0, 40, 0)] == 0                              # grad: 32 bit
+        assert fmt[(212, 0, 8, 2)] == 16                             # bg (212x520): palette
+        # the frames of the animation in the order 1, 2 ... 12 (not 1, 10, 11, 12, 2 ...)
+        anim = blocks.decode(4, f.sections[container.ANIMS][0].data)
+        lists = dict((e.index, e.data) for e in f.sections[container.LISTS])
+        from pills import images
+        frames = images.decode_block(lists[anim["list"]], True).frames
+        assert [fr.raw[2] for fr in frames] == [k * 20 for k in range(12)]   # red of colour 0 (BGRA)
+        # the pictures again, as PNG files
+        out = os.path.join(d, "extracted")
+        rep = extract.extract(c2, out)
+        assert sorted(os.listdir(out)) == ["face1", "face2_aod"] and not rep["warnings"]
+        names = sorted(os.listdir(os.path.join(out, "face1")))
+        assert "preview.png" in names and "img_000.png" in names and "list_000" in names
+        assert rep["lists"] == 4 and rep["frames"] == 12 + 3 + 12 + 12
+        # broken projects: clear errors
+        must_fail(d, lambda p, d: p["faces"][0]["elements"][2].update(data="#ABCD"), ["ABCD"])
+        write(d, "images/odd/00.png", square(20, 30, (0, 0, 0, 255)))
+        write(d, "images/odd/01.png", square(12, 30, (0, 0, 0, 255)))
+        must_fail(d, lambda p, d: p["faces"][0]["elements"][2].update(images="images/odd/"),
+                  ["images/odd/", "01.png 12×30"])
+        must_fail(d, lambda p, d: p["faces"][0]["slots"][0]["choices"][1]["elements"][0].update(x=0),
+                  ["16"])
+        print("new project: ok (%d bytes)%s" % (len(data), "".join("\n  ! " + x for x in warn)))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

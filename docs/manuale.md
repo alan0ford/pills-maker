@@ -1,0 +1,142 @@
+# Pills Maker — manuale d'uso
+
+*English: [manual.md](manual.md)*
+
+Pills Maker crea quadranti (watchface) per **Xiaomi Smart Band 10 e 11** e li
+compila nel file `.bin` che la band installa. Versione beta: leggi prima le
+[avvertenze](#avvertenze).
+
+## 1. Avvio
+
+- Serve **Python 3.7 o più recente** (su Windows, all'installazione spunta
+  *Add python.exe to PATH*). Nient'altro.
+- Doppio clic su `Pills_Maker.bat` (Linux/macOS: `./pills_maker.sh`). Si apre
+  una finestra del server e l'editor nel browser (http://127.0.0.1:8770/).
+- Per chiudere: chiudi la finestra del server. Più schede = più quadranti
+  aperti insieme.
+- Lingua: tendina in basso a destra.
+
+## 2. Il progetto
+
+Un progetto è una cartella:
+
+```
+MioQuadrante/
+  project.json        il quadrante (lo scrive l'editor)
+  images/
+    sfondo.png        immagine singola
+    cifre_ore/        una LISTA = una sottocartella di PNG
+      0.png … 9.png
+```
+
+Regole delle liste:
+- **ordine dei nomi**: maiuscole = minuscole, numeri per valore
+  (`2.png` prima di `10.png`);
+- **tutte le immagini della stessa misura** (nel .bin una lista ha una sola
+  misura): usa bordi trasparenti;
+- al massimo 255 immagini;
+- **cifre**: 0-9, poi il meno (11ª, serve per le temperature), poi la virgola
+  (12ª, solo per la distanza). Nomi sicuri: `0…9`, `minus`, `point`.
+
+PNG: qualsiasi tipo (anche interlacciato o a 16 bit). Lo schermo è 212×520
+con le estremità arrotondate.
+
+## 3. L'editor
+
+- **In alto**: Apri, Nuovo, File .bin…, Salva, Compila, Cartella; annulla e
+  ripeti; le facce (stili e AOD); zoom, reticolo, bordi schermo, guide, ora
+  vera.
+- **A sinistra**: *Elementi* (in cima all'elenco = disegnato sopra) e
+  *Immagini* del progetto. Trascina un PNG dal disco sulle Immagini per
+  aggiungerlo, un'immagine o una lista sul quadrante per creare un elemento.
+- **Al centro**: il quadrante. Trascina gli elementi (calamite sui bordi;
+  Alt = libero). Frecce: un passo; Shift 1 px; Ctrl 10 px.
+- **A destra**: le proprietà dell'elemento scelto; senza selezione, il
+  quadrante (stili, complicazioni, **Controlli**).
+- **In basso**: Messaggi, Valori di prova (cursori dei dati), vivo, archi
+  interi, "sopra il quadrante" (puntino delle notifiche, luna del non
+  disturbare).
+- Tasti: Ctrl+S salva, Ctrl+Z/Y, Ctrl+C/X/V (anche fra quadranti diversi,
+  le immagini vengono copiate), Ctrl+D duplica, Canc, Ctrl+A, F5 rilegge le
+  immagini dal disco, Ctrl+F5 riapre il progetto, Esc.
+
+## 4. Gli elementi
+
+| Elemento | Cosa fa | Da sapere |
+|---|---|---|
+| Immagine | un PNG fermo | con la tendina *Apre* diventa una zona di tocco |
+| Cifre | un dato in cifre | X,Y = punto di allineamento; *Cifre* deve bastare per il dato; angolo con la rotella; *0-9 da prefisso…*, *copia speculare*, *metti in fila* |
+| Lista immagini | un'immagine scelta dal valore | *Dal valore*: per ogni immagine il valore da cui vale (*Dai nomi dei file*: `07.png` → 7) |
+| Lancetta | gira col dato | centro di rotazione, inizio e fine scala (valore, angolo; 0° = ore 12, orario): la rotazione del PNG la fa il compilatore; un giro vale al massimo 255 |
+| Arco, Barra | riempimento col dato | min/max ≤ 255, oppure *Estremi dai dati* (serve l'indicatore); il fondo va **prima** dell'arco |
+| Animazione | una lista in sequenza | ms per fotogramma, ripetizioni (0 = sempre) |
+| Zona di tocco | apre un'app | non nell'AOD, non nelle complicazioni |
+| Riga | mette in fila cifre e immagini (data, temperatura…) | app al tocco solo `0x5…` |
+| Complicazione | riquadro che l'utente sceglie dall'ingranaggio | vedi sotto |
+| Grafico passi/cardio | istogramma disegnato dalla band | uno per faccia |
+
+**Distanza con la virgola**: 12 immagini nella lista e *Cifre* ≥ 20 (es. 30).
+
+## 5. Stili, AOD, complicazioni
+
+- **Stile** = un quadrante intero scelto dall'ingranaggio (*+ stile*).
+- **AOD** = lo schermo sempre acceso: **mai vuoto** (almeno ore e minuti),
+  niente tocchi. Con l'AOD vuoto il compilatore si ferma.
+- **Complicazione**: un angolo (la sua Posizione) e più scelte. Doppio clic
+  sul riquadro o *modifica* per entrare in una scelta. Ogni scelta ha nome
+  it/en e *Al tocco apre*.
+  - Nessun elemento può partire sopra o a sinistra dell'angolo. Per archi e
+    lancette conta il loro X,Y, non il disegno (punto blu/rosso con le guide).
+    Il pulsante *Porta l'angolo a x, y* sistema tutto.
+  - Anteprime e cornice del menu le crea il salvataggio (*Anteprime al
+    salvataggio* attivo).
+
+## 6. Dati e app
+
+Si usano **solo i dati del catalogo** (`pills/catalog/data.json`): un codice
+sconosciuto può mandare la band in un ciclo di riavvii, perciò il compilatore
+lo rifiuta. Nelle tendine: senza nota = provato al polso; *ufficiale* = visto
+nei quadranti Xiaomi; *non provato*. Le app al tocco sono in
+`pills/catalog/apps.json`, con lo stesso stato.
+
+## 7. Controlli e compilazione
+
+- I **Controlli** (pannello del quadrante) segnalano immagini mancanti,
+  liste di misure diverse, dati non provati, elementi fuori dall'angolo, AOD
+  vuoto, cifre insufficienti, riempimenti coperti…
+- **Compila** salva e scrive `NomeProgetto.bin` accanto alla cartella. Gli
+  errori dicono dove sono (faccia › elemento › pezzo) e cosa fare.
+- Pills Maker **non installa** il .bin: usa un'app per quadranti
+  personalizzati (es. Notify) e prova sul polso.
+- Dai a ogni quadrante un **Id** diverso (pannello del quadrante): sembra che
+  la band distingua i quadranti dall'Id.
+
+## 8. File .bin…
+
+Di un .bin qualsiasi dice cosa contiene ed **estrae le immagini** (cartella
+`<nome>_images`, una sottocartella per faccia, ogni lista già pronta da
+copiare in `images/`). Non lo trasforma in un progetto: Pills Maker serve a
+fare quadranti propri. Rispetta il lavoro degli altri autori.
+
+Riga di comando: `python -m pills info|extract|compile|compare` (`--lang it`).
+
+## 9. Esempio
+
+`examples/sample_pills`: un quadrante completo (cifre, meteo, data in riga,
+animazione, distanza con virgola, grafico, complicazione con lancette, zone
+di tocco, AOD). Aprilo e compilalo per vedere come è fatto.
+
+## Avvertenze
+
+Pills Maker è un progetto amatoriale, **in versione beta**, non affiliato
+né approvato da Xiaomi. Il formato dei file è stato ricostruito esaminando
+quadranti e provando sulla band: può contenere errori.
+
+**Lo usi a tuo rischio.** Un quadrante sbagliato può far riavviare la band di
+continuo, renderla inutilizzabile (*brick*) o richiedere un ripristino di
+fabbrica, con perdita dei dati. Installare quadranti non ufficiali potrebbe
+non essere coperto dalla garanzia. Il software è fornito "così com'è", senza
+garanzie di alcun tipo; gli autori non sono responsabili di danni a
+dispositivi, dati o altro derivanti dal suo uso (vedi anche la licenza
+GPL-3.0, sezioni 15 e 16). Rispetta i diritti d'autore e i marchi: non
+pubblicare quadranti con immagini, caratteri o loghi altrui senza permesso.

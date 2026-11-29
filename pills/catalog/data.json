@@ -1,0 +1,886 @@
+{
+ "_comment": "Data shown by the watchface. status: verified = tested on the wrist; official = seen in Xiaomi watchfaces, not tested in a file of ours; unverified = from other lists only. A code that is not here can make the band reboot in a loop (happened on 27/10/2026): the compiler refuses it. sim = range and default value of the slider in the editor preview (default values: those of the Band 11 official previews: 10:09:24, Sunday 16/8, 25° (20-28), battery 80 %, 2560 steps, 162 kcal, sleep 7.2 h, distance 1.6 km); step = slider step (default 1).",
+ "data": [
+  {
+   "id": "hour",
+   "code": "0811",
+   "status": "verified",
+   "name": {
+    "en": "hour, 0-23",
+    "it": "ora, 0-23"
+   },
+   "sim": {
+    "min": 0,
+    "max": 23,
+    "value": 10
+   }
+  },
+  {
+   "id": "hour_low",
+   "code": "0911",
+   "status": "verified",
+   "name": {
+    "en": "hour - low digit",
+    "it": "ora - cifra bassa"
+   },
+   "sim": {
+    "min": 0,
+    "max": 9,
+    "value": 0
+   }
+  },
+  {
+   "id": "hour_high",
+   "code": "0A11",
+   "status": "verified",
+   "name": {
+    "en": "hour - high digit",
+    "it": "ora - cifra alta"
+   },
+   "sim": {
+    "min": 0,
+    "max": 2,
+    "value": 1
+   }
+  },
+  {
+   "id": "minute",
+   "code": "1011",
+   "status": "verified",
+   "name": {
+    "en": "minutes, 0-59",
+    "it": "minuti, 0-59"
+   },
+   "sim": {
+    "min": 0,
+    "max": 59,
+    "value": 9
+   }
+  },
+  {
+   "id": "minute_low",
+   "code": "1111",
+   "status": "verified",
+   "name": {
+    "en": "minutes - low digit",
+    "it": "minuti - cifra bassa"
+   },
+   "sim": {
+    "min": 0,
+    "max": 9,
+    "value": 9
+   }
+  },
+  {
+   "id": "minute_high",
+   "code": "1211",
+   "status": "verified",
+   "name": {
+    "en": "minutes - high digit",
+    "it": "minuti - cifra alta"
+   },
+   "sim": {
+    "min": 0,
+    "max": 5,
+    "value": 0
+   }
+  },
+  {
+   "id": "second",
+   "code": "1811",
+   "status": "verified",
+   "name": {
+    "en": "seconds, 0-59",
+    "it": "secondi, 0-59"
+   },
+   "sim": {
+    "min": 0,
+    "max": 59,
+    "value": 24
+   }
+  },
+  {
+   "id": "second_low",
+   "code": "1911",
+   "status": "unverified",
+   "name": {
+    "en": "seconds - low digit",
+    "it": "secondi - cifra bassa"
+   },
+   "sim": {
+    "min": 0,
+    "max": 9,
+    "value": 4
+   }
+  },
+  {
+   "id": "second_high",
+   "code": "1A11",
+   "status": "unverified",
+   "name": {
+    "en": "seconds - high digit",
+    "it": "secondi - cifra alta"
+   },
+   "sim": {
+    "min": 0,
+    "max": 5,
+    "value": 2
+   }
+  },
+  {
+   "id": "year",
+   "code": "0812",
+   "status": "verified",
+   "name": {
+    "en": "year",
+    "it": "anno"
+   },
+   "sim": {
+    "min": 2000,
+    "max": 2099,
+    "value": 2026
+   }
+  },
+  {
+   "id": "month",
+   "code": "1012",
+   "status": "verified",
+   "name": {
+    "en": "month",
+    "it": "mese"
+   },
+   "sim": {
+    "min": 1,
+    "max": 12,
+    "value": 8
+   }
+  },
+  {
+   "id": "month_low",
+   "code": "1112",
+   "status": "official",
+   "name": {
+    "en": "month - low digit",
+    "it": "mese - cifra bassa"
+   },
+   "sim": {
+    "min": 0,
+    "max": 9,
+    "value": 8
+   }
+  },
+  {
+   "id": "month_high",
+   "code": "1212",
+   "status": "official",
+   "name": {
+    "en": "month - high digit",
+    "it": "mese - cifra alta"
+   },
+   "sim": {
+    "min": 0,
+    "max": 1,
+    "value": 0
+   }
+  },
+  {
+   "id": "day",
+   "code": "1812",
+   "status": "verified",
+   "name": {
+    "en": "day of the month",
+    "it": "giorno del mese"
+   },
+   "sim": {
+    "min": 1,
+    "max": 31,
+    "value": 16
+   }
+  },
+  {
+   "id": "day_low",
+   "code": "1912",
+   "status": "verified",
+   "name": {
+    "en": "day - low digit",
+    "it": "giorno - cifra bassa"
+   },
+   "sim": {
+    "min": 0,
+    "max": 9,
+    "value": 6
+   }
+  },
+  {
+   "id": "day_high",
+   "code": "1A12",
+   "status": "verified",
+   "name": {
+    "en": "day - high digit",
+    "it": "giorno - cifra alta"
+   },
+   "sim": {
+    "min": 0,
+    "max": 3,
+    "value": 1
+   }
+  },
+  {
+   "id": "weekday",
+   "code": "2012",
+   "status": "verified",
+   "name": {
+    "en": "day of the week, 0 = Sunday",
+    "it": "giorno della settimana, 0 = domenica"
+   },
+   "sim": {
+    "min": 0,
+    "max": 6,
+    "value": 0
+   }
+  },
+  {
+   "id": "is_pm",
+   "code": "1013",
+   "status": "verified",
+   "name": {
+    "en": "afternoon 0/1",
+    "it": "pomeriggio 0/1"
+   },
+   "sim": {
+    "min": 0,
+    "max": 1,
+    "value": 0
+   }
+  },
+  {
+   "id": "am_pm",
+   "code": "0813",
+   "status": "unverified",
+   "name": {
+    "en": "AM/PM",
+    "it": "AM/PM"
+   },
+   "sim": {
+    "min": 0,
+    "max": 1,
+    "value": 0
+   }
+  },
+  {
+   "id": "day_phase",
+   "code": "2013",
+   "status": "verified",
+   "name": {
+    "en": "phase of the day 0-8 (approximate)",
+    "it": "fascia del giorno 0-8 (approssimativa)"
+   },
+   "sim": {
+    "min": 0,
+    "max": 8,
+    "value": 3
+   }
+  },
+  {
+   "id": "temperature",
+   "code": "2031",
+   "status": "verified",
+   "name": {
+    "en": "temperature °C",
+    "it": "temperatura °C"
+   },
+   "sim": {
+    "min": -30,
+    "max": 50,
+    "value": 25
+   }
+  },
+  {
+   "id": "temperature_f",
+   "code": "D031",
+   "status": "verified",
+   "name": {
+    "en": "temperature °F",
+    "it": "temperatura °F"
+   },
+   "sim": {
+    "min": -20,
+    "max": 120,
+    "value": 77
+   }
+  },
+  {
+   "id": "temperature_unit",
+   "code": "0831",
+   "status": "verified",
+   "name": {
+    "en": "temperature unit, 0 = °C, 1 = °F",
+    "it": "unità di temperatura, 0 = °C, 1 = °F"
+   },
+   "sim": {
+    "min": 0,
+    "max": 1,
+    "value": 0
+   }
+  },
+  {
+   "id": "weather",
+   "code": "3031",
+   "status": "verified",
+   "name": {
+    "en": "weather type (icon index)",
+    "it": "tipo di meteo (indice icona)"
+   },
+   "sim": {
+    "min": 0,
+    "max": 30,
+    "value": 1
+   }
+  },
+  {
+   "id": "weather_color",
+   "code": "7832",
+   "status": "official",
+   "name": {
+    "en": "weather icon in colour (list)",
+    "it": "icona meteo a colori (lista)"
+   },
+   "note": "Band 11 official faces",
+   "sim": {
+    "min": 0,
+    "max": 30,
+    "value": 1
+   }
+  },
+  {
+   "id": "humidity",
+   "code": "2831",
+   "status": "verified",
+   "name": {
+    "en": "humidity %",
+    "it": "umidità %"
+   },
+   "sim": {
+    "min": 0,
+    "max": 100,
+    "value": 60
+   }
+  },
+  {
+   "id": "aqi",
+   "code": "5031",
+   "status": "verified",
+   "name": {
+    "en": "air quality AQI",
+    "it": "qualità dell'aria AQI"
+   },
+   "sim": {
+    "min": 0,
+    "max": 500,
+    "value": 40
+   }
+  },
+  {
+   "id": "temp_min",
+   "code": "2032",
+   "status": "verified",
+   "name": {
+    "en": "today's minimum °C",
+    "it": "minima di oggi °C"
+   },
+   "sim": {
+    "min": -30,
+    "max": 50,
+    "value": 20
+   }
+  },
+  {
+   "id": "temp_max",
+   "code": "1832",
+   "status": "verified",
+   "name": {
+    "en": "today's maximum °C",
+    "it": "massima di oggi °C"
+   },
+   "sim": {
+    "min": -30,
+    "max": 50,
+    "value": 28
+   }
+  },
+  {
+   "id": "temp_min_f",
+   "code": "7032",
+   "status": "official",
+   "name": {
+    "en": "today's minimum °F",
+    "it": "minima di oggi °F"
+   },
+   "sim": {
+    "min": -20,
+    "max": 120,
+    "value": 68
+   }
+  },
+  {
+   "id": "temp_max_f",
+   "code": "6832",
+   "status": "official",
+   "name": {
+    "en": "today's maximum °F",
+    "it": "massima di oggi °F"
+   },
+   "sim": {
+    "min": -20,
+    "max": 120,
+    "value": 82
+   }
+  },
+  {
+   "id": "wind_angle",
+   "code": "3831",
+   "status": "verified",
+   "name": {
+    "en": "wind direction 0-359°, where it comes from",
+    "it": "direzione del vento 0-359°, da dove viene"
+   },
+   "sim": {
+    "min": 0,
+    "max": 359,
+    "value": 248
+   }
+  },
+  {
+   "id": "wind_level",
+   "code": "4831",
+   "status": "verified",
+   "name": {
+    "en": "wind force (the number shown by the app)",
+    "it": "forza del vento (il numero dell'app)"
+   },
+   "sim": {
+    "min": 0,
+    "max": 12,
+    "value": 3
+   }
+  },
+  {
+   "id": "pressure",
+   "code": "6831",
+   "status": "verified",
+   "name": {
+    "en": "pressure hPa",
+    "it": "pressione hPa"
+   },
+   "sim": {
+    "min": 950,
+    "max": 1050,
+    "value": 1013
+   }
+  },
+  {
+   "id": "uv_index",
+   "code": "7831",
+   "status": "official",
+   "name": {
+    "en": "UV index",
+    "it": "indice UV"
+   },
+   "note": "Band 11 official faces",
+   "sim": {
+    "min": 0,
+    "max": 15,
+    "value": 4
+   }
+  },
+  {
+   "id": "sunrise_hour",
+   "code": "B031",
+   "status": "verified",
+   "name": {
+    "en": "sunrise - hour",
+    "it": "alba - ora"
+   },
+   "sim": {
+    "min": 0,
+    "max": 23,
+    "value": 6
+   }
+  },
+  {
+   "id": "sunrise_minute",
+   "code": "B831",
+   "status": "verified",
+   "name": {
+    "en": "sunrise - minutes",
+    "it": "alba - minuti"
+   },
+   "sim": {
+    "min": 0,
+    "max": 59,
+    "value": 1
+   }
+  },
+  {
+   "id": "sunset_hour",
+   "code": "C031",
+   "status": "verified",
+   "name": {
+    "en": "sunset - hour",
+    "it": "tramonto - ora"
+   },
+   "sim": {
+    "min": 0,
+    "max": 23,
+    "value": 19
+   }
+  },
+  {
+   "id": "sunset_minute",
+   "code": "C831",
+   "status": "verified",
+   "name": {
+    "en": "sunset - minutes",
+    "it": "tramonto - minuti"
+   },
+   "sim": {
+    "min": 0,
+    "max": 59,
+    "value": 18
+   }
+  },
+  {
+   "id": "battery",
+   "code": "0841",
+   "status": "verified",
+   "name": {
+    "en": "battery %",
+    "it": "batteria %"
+   },
+   "sim": {
+    "min": 0,
+    "max": 100,
+    "value": 80
+   }
+  },
+  {
+   "id": "dnd",
+   "code": "1841",
+   "status": "verified",
+   "name": {
+    "en": "do not disturb 0/1",
+    "it": "non disturbare 0/1"
+   },
+   "sim": {
+    "min": 0,
+    "max": 1,
+    "value": 0
+   }
+  },
+  {
+   "id": "bluetooth",
+   "code": "2041",
+   "status": "official",
+   "name": {
+    "en": "bluetooth connected 0/1",
+    "it": "bluetooth connesso 0/1"
+   },
+   "sim": {
+    "min": 0,
+    "max": 1,
+    "value": 1
+   },
+   "note": "Dashboard_pills 29/11/2026: the face works with a list on this code; the switch between on and off was not watched"
+  },
+  {
+   "id": "locked",
+   "code": "3041",
+   "status": "unverified",
+   "name": {
+    "en": "screen locked 0/1",
+    "it": "schermo bloccato 0/1"
+   },
+   "sim": {
+    "min": 0,
+    "max": 1,
+    "value": 0
+   }
+  },
+  {
+   "id": "steps",
+   "code": "0821",
+   "status": "verified",
+   "name": {
+    "en": "steps",
+    "it": "passi"
+   },
+   "sim": {
+    "min": 0,
+    "max": 99999,
+    "value": 2560
+   }
+  },
+  {
+   "id": "steps_pct",
+   "code": "1021",
+   "status": "verified",
+   "name": {
+    "en": "steps - % of goal",
+    "it": "passi - % obiettivo"
+   },
+   "sim": {
+    "min": 0,
+    "max": 100,
+    "value": 80
+   },
+   "note": "verified on the Band 11, 29/11/2026 (Dashboard_pills: arc and bar inside a complication)"
+  },
+  {
+   "id": "distance",
+   "code": "1821",
+   "status": "verified",
+   "name": {
+    "en": "distance km (decimal point: see the panel notes)",
+    "it": "distanza km (virgola: vedi le note del pannello)"
+   },
+   "sim": {
+    "min": 0,
+    "max": 99,
+    "value": 1.6,
+    "step": 0.1
+   }
+  },
+  {
+   "id": "heart_rate",
+   "code": "0822",
+   "status": "verified",
+   "name": {
+    "en": "heart rate, last reading, bpm",
+    "it": "battito, ultima misura, bpm"
+   },
+   "sim": {
+    "min": 0,
+    "max": 220,
+    "value": 78
+   }
+  },
+  {
+   "id": "heart_zone",
+   "code": "1022",
+   "status": "official",
+   "name": {
+    "en": "heart rate zone 1-5",
+    "it": "zona cardio 1-5"
+   },
+   "note": "Band 11 official faces",
+   "sim": {
+    "min": 1,
+    "max": 5,
+    "value": 2
+   }
+  },
+  {
+   "id": "calories",
+   "code": "0823",
+   "status": "verified",
+   "name": {
+    "en": "active calories, kcal",
+    "it": "calorie attive, kcal"
+   },
+   "sim": {
+    "min": 0,
+    "max": 9999,
+    "value": 162
+   }
+  },
+  {
+   "id": "calories_pct",
+   "code": "1023",
+   "status": "verified",
+   "name": {
+    "en": "calories - % of goal",
+    "it": "calorie - % obiettivo"
+   },
+   "sim": {
+    "min": 0,
+    "max": 100,
+    "value": 80
+   },
+   "note": "verified on the Band 11, 29/11/2026 (Dashboard_pills: arc and bar inside a complication)"
+  },
+  {
+   "id": "stand_hours",
+   "code": "0824",
+   "status": "verified",
+   "name": {
+    "en": "hours standing today",
+    "it": "ore in piedi di oggi"
+   },
+   "sim": {
+    "min": 0,
+    "max": 24,
+    "value": 6
+   }
+  },
+  {
+   "id": "stand_pct",
+   "code": "1024",
+   "status": "official",
+   "name": {
+    "en": "standing - % of goal (meaning unclear)",
+    "it": "in piedi - % obiettivo (significato da capire)"
+   },
+   "sim": {
+    "min": 0,
+    "max": 100,
+    "value": 80
+   }
+  },
+  {
+   "id": "active_minutes",
+   "code": "0829",
+   "status": "verified",
+   "name": {
+    "en": "active minutes (blue ring)",
+    "it": "minuti attivi (anello azzurro)"
+   },
+   "sim": {
+    "min": 0,
+    "max": 999,
+    "value": 19
+   }
+  },
+  {
+   "id": "active_pct",
+   "code": "1029",
+   "status": "verified",
+   "name": {
+    "en": "active minutes - % of goal",
+    "it": "minuti attivi - % obiettivo"
+   },
+   "sim": {
+    "min": 0,
+    "max": 100,
+    "value": 80
+   }
+  },
+  {
+   "id": "stress",
+   "code": "0826",
+   "status": "verified",
+   "name": {
+    "en": "stress 0-100",
+    "it": "stress 0-100"
+   },
+   "sim": {
+    "min": 0,
+    "max": 100,
+    "value": 35
+   }
+  },
+  {
+   "id": "vitality",
+   "code": "182B",
+   "status": "verified",
+   "name": {
+    "en": "vitality today, points",
+    "it": "vitalità di oggi, punti"
+   },
+   "sim": {
+    "min": 0,
+    "max": 80,
+    "value": 8
+   }
+  },
+  {
+   "id": "spo2",
+   "code": "0825",
+   "status": "official",
+   "name": {
+    "en": "blood oxygen SpO2 %",
+    "it": "ossigeno nel sangue SpO2 %"
+   },
+   "note": "Band 11 official faces",
+   "sim": {
+    "min": 70,
+    "max": 100,
+    "value": 97
+   }
+  },
+  {
+   "id": "sleep_duration",
+   "code": "0828",
+   "status": "official",
+   "name": {
+    "en": "sleep duration",
+    "it": "durata del sonno"
+   },
+   "note": "Band 11 official faces",
+   "sim": {
+    "min": 0,
+    "max": 999,
+    "value": 432
+   }
+  },
+  {
+   "id": "sleep_pct",
+   "code": "1828",
+   "status": "official",
+   "name": {
+    "en": "sleep - % of goal",
+    "it": "sonno - % obiettivo"
+   },
+   "note": "Band 11 official faces",
+   "sim": {
+    "min": 0,
+    "max": 100,
+    "value": 80
+   }
+  },
+  {
+   "id": "cycle_countdown",
+   "code": "082D",
+   "status": "official",
+   "name": {
+    "en": "menstrual cycle countdown",
+    "it": "conto alla rovescia del ciclo"
+   },
+   "note": "Band 11 official faces",
+   "sim": {
+    "min": 0,
+    "max": 40,
+    "value": 12
+   }
+  },
+  {
+   "id": "alarm_hour",
+   "code": "0851",
+   "status": "verified",
+   "name": {
+    "en": "next alarm - hour",
+    "it": "prossima sveglia - ora"
+   },
+   "note": "Band 11 official faces; verified on the Band 11, 29/11/2026 (Dashboard_pills)",
+   "sim": {
+    "min": 0,
+    "max": 23,
+    "value": 7
+   }
+  },
+  {
+   "id": "alarm_minute",
+   "code": "1051",
+   "status": "verified",
+   "name": {
+    "en": "next alarm - minutes",
+    "it": "prossima sveglia - minuti"
+   },
+   "note": "Band 11 official faces; verified on the Band 11, 29/11/2026 (Dashboard_pills)",
+   "sim": {
+    "min": 0,
+    "max": 59,
+    "value": 30
+   }
+  }
+ ]
+}

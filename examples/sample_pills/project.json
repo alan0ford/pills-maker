@@ -1,0 +1,310 @@
+{
+ "pills": 1,
+ "name": "sample_pills",
+ "id": "606332814",
+ "faces": [
+  {
+   "aod": false,
+   "elements": [
+    {
+     "x": 124,
+     "y": 242,
+     "type": "number",
+     "data": "hour",
+     "digits": 2,
+     "align": "right",
+     "zeros": true,
+     "spacing": -2,
+     "images": "images/digits_hours/"
+    },
+    {
+     "x": 124,
+     "y": 254,
+     "type": "number",
+     "data": "minute",
+     "digits": 2,
+     "align": "left",
+     "zeros": true,
+     "spacing": -2,
+     "images": "images/digits_minutes/"
+    },
+    {
+     "x": 58,
+     "y": 423,
+     "type": "image_list",
+     "data": "day_phase",
+     "thresholds": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+     "images": "images/sun_moon/"
+    },
+    {
+     "x": 58,
+     "y": 423,
+     "type": "image_list",
+     "data": "weather",
+     "thresholds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 18, 19, 20, 24, 29, 31, 53, 99],
+     "images": "images/weather/"
+    },
+    {
+     "x": 114,
+     "y": 434,
+     "type": "number",
+     "data": "temperature",
+     "digits": 2,
+     "align": "left",
+     "zeros": false,
+     "spacing": 2,
+     "images": "images/digits_temperature/",
+     "unit": "images/degree.png"
+    },
+    {
+     "x": 0,
+     "y": 305,
+     "type": "arc",
+     "data": "battery",
+     "center": [106, 106],
+     "radius": 90,
+     "start": 270,
+     "span": -180,
+     "width": 5,
+     "flags": 1,
+     "texture": "images/arc_fill.png",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "x": 42,
+     "y": 327,
+     "type": "row",
+     "name": "date",
+     "app": 20480,
+     "w": 170,
+     "h": 40,
+     "flags": 288,
+     "children": [
+      {
+       "type": "number",
+       "data": "day",
+       "digits": 2,
+       "align": "left",
+       "zeros": false,
+       "spacing": -4,
+       "images": "images/digits_minutes/"
+      },
+      {
+       "type": "image",
+       "image": "images/slash.png"
+      },
+      {
+       "type": "number",
+       "data": "month",
+       "digits": 2,
+       "align": "left",
+       "zeros": false,
+       "spacing": -4,
+       "images": "images/digits_minutes/"
+      }
+     ]
+    },
+    {
+     "x": 6,
+     "y": 327,
+     "type": "animation",
+     "interval": 200,
+     "repeat": 10,
+     "frames": "images/calendar/"
+    },
+    {
+     "x": 0,
+     "y": 160,
+     "type": "system_widget",
+     "hex": "00003000920c000000000000"
+    },
+    {
+     "x": 16,
+     "y": 16,
+     "type": "slot",
+     "slot": 0
+    },
+    {
+     "x": 106,
+     "y": 386,
+     "type": "number",
+     "data": "distance",
+     "digits": 30,
+     "align": "right",
+     "zeros": true,
+     "spacing": -4,
+     "images": "images/digits_distance/"
+    },
+    {
+     "x": 113,
+     "y": 386,
+     "type": "image",
+     "image": "images/km.png"
+    },
+    {
+     "x": 10,
+     "y": 124,
+     "type": "image_list",
+     "data": "weekday",
+     "thresholds": [0, 1, 2, 3, 4, 5, 6],
+     "images": "images/weekday/"
+    },
+    {
+     "x": 165,
+     "y": 114,
+     "type": "image_list",
+     "data": "bluetooth",
+     "thresholds": [0, 1],
+     "images": "images/phone_link/"
+    },
+    {
+     "x": 75,
+     "y": 421,
+     "type": "jump",
+     "image": "images/touch_zone.png",
+     "code": "030b1f02",
+     "name": "weatherCondition"
+    },
+    {
+     "x": 36,
+     "y": 246,
+     "type": "jump",
+     "name": "alarm",
+     "code": "010c8f02",
+     "image": "images/touch_zone.png"
+    },
+    {
+     "x": 132,
+     "y": 246,
+     "type": "jump",
+     "name": "countdown",
+     "code": "010c6f02",
+     "image": "images/touch_zone.png"
+    },
+    {
+     "x": 0,
+     "y": 319,
+     "type": "jump",
+     "name": "calendar",
+     "code": "010c5f04",
+     "image": "images/touch_zone.png"
+    },
+    {
+     "x": 8,
+     "y": 107,
+     "type": "jump",
+     "image": "images/touch_zone.png",
+     "code": "010ccf03",
+     "name": "To-do"
+    }
+   ],
+   "slots": [
+    {
+     "choices": [
+      {
+       "label": {
+        "en": "Steps",
+        "it": "Passi"
+       },
+       "app": 4407,
+       "elements": [
+        {
+         "x": 16,
+         "y": 16,
+         "type": "image",
+         "image": "images/scale_steps.png"
+        },
+        {
+         "x": 36,
+         "y": 16,
+         "type": "hand",
+         "data": "steps_pct",
+         "pivot": [70, 70],
+         "turn_value": 250,
+         "turn_angle": 360,
+         "image": "images/hand.png",
+         "scale": [0, 100],
+         "rotate": -11.6
+        },
+        {
+         "x": 91,
+         "y": 104,
+         "type": "image",
+         "image": "images/icon_steps.png"
+        }
+       ],
+       "touch": [180, 140],
+       "preview": "images/slot_1A1.png",
+       "frame": "images/slot_1A_frame.png"
+      },
+      {
+       "label": {
+        "en": "Heart Rate",
+        "it": "Battito"
+       },
+       "app": 4183,
+       "elements": [
+        {
+         "x": 16,
+         "y": 16,
+         "type": "image",
+         "image": "images/scale_heart.png"
+        },
+        {
+         "x": 91,
+         "y": 104,
+         "type": "image",
+         "image": "images/icon_heart.png"
+        },
+        {
+         "x": 36,
+         "y": 16,
+         "type": "hand",
+         "data": "heart_rate",
+         "pivot": [70, 70],
+         "turn_value": 255,
+         "turn_angle": 255,
+         "image": "images/hand.png",
+         "scale": [40, 180],
+         "rotate": -49.6
+        }
+       ],
+       "touch": [180, 140],
+       "preview": "images/slot_1A2.png",
+       "frame": "images/slot_1A_frame.png"
+      }
+     ]
+    }
+   ],
+   "preview": "images/preview_1.png"
+  },
+  {
+   "aod": true,
+   "elements": [
+    {
+     "x": 124,
+     "y": 242,
+     "type": "number",
+     "data": "hour",
+     "digits": 2,
+     "align": "right",
+     "zeros": true,
+     "spacing": -2,
+     "images": "images/digits_hours/"
+    },
+    {
+     "x": 124,
+     "y": 254,
+     "type": "number",
+     "data": "minute",
+     "digits": 2,
+     "align": "left",
+     "zeros": true,
+     "spacing": -2,
+     "images": "images/digits_minutes/"
+    }
+   ]
+  }
+ ]
+}

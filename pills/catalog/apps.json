@@ -1,0 +1,500 @@
+{
+ "_comment": "Apps that a touch can open. jumps: touch on an image (4-byte code, the list of the Band 10 Maker, tested where noted). slot: touch on a complication slot. row: touch on a row. status: verified = tested on the wrist with a file of ours (Band 11: weather jump and row 0x5213 on 27/11/2026, sample2_pills); official = seen in Xiaomi watchfaces; list = from the list of the Band 10 Maker, not tested again; dead = does not open anything.",
+ "jumps": [
+  {
+   "name": "alarm",
+   "code": "010C8F02",
+   "label": {
+    "en": "Alarm",
+    "it": "Sveglia"
+   },
+   "status": "verified",
+   "note": "verified on the Band 10 (Maker 10) and on the Band 11, 29/11/2026 (Dashboard_pills)"
+  },
+  {
+   "name": "stopwatch",
+   "code": "010C0F02",
+   "label": {
+    "en": "Stopwatch",
+    "it": "Cronometro"
+   },
+   "status": "list"
+  },
+  {
+   "name": "countdown",
+   "code": "010C6F02",
+   "label": {
+    "en": "Countdown",
+    "it": "Conto alla rovescia"
+   },
+   "status": "verified",
+   "note": "verified on the Band 10 (Maker 10) and on the Band 11, 29/11/2026 (Dashboard_pills)"
+  },
+  {
+   "name": "World-clock",
+   "code": "010CBF03",
+   "label": {
+    "en": "World clock",
+    "it": "Orologio mondiale"
+   },
+   "status": "list"
+  },
+  {
+   "name": "potatoAlarm",
+   "code": "010CAF03",
+   "label": {
+    "en": "Pomodoro timer",
+    "it": "Timer pomodoro"
+   },
+   "status": "list"
+  },
+  {
+   "name": "calendar",
+   "code": "010C5F04",
+   "label": {
+    "en": "Calendar",
+    "it": "Calendario"
+   },
+   "status": "verified",
+   "note": "verified on the Band 10 (Maker 10) and on the Band 11, 29/11/2026 (Dashboard_pills)"
+  },
+  {
+   "name": "To-do",
+   "code": "010CCF03",
+   "label": {
+    "en": "To-do",
+    "it": "Cose da fare"
+   },
+   "status": "list"
+  },
+  {
+   "name": "heartRate",
+   "code": "03065F00",
+   "label": {
+    "en": "Heart rate",
+    "it": "Frequenza cardiaca"
+   },
+   "status": "list"
+  },
+  {
+   "name": "oxygen",
+   "code": "0307EF00",
+   "label": {
+    "en": "Blood oxygen",
+    "it": "Ossigeno nel sangue"
+   },
+   "status": "list"
+  },
+  {
+   "name": "pressure",
+   "code": "03083F00",
+   "label": {
+    "en": "Stress",
+    "it": "Stress"
+   },
+   "status": "list"
+  },
+  {
+   "name": "step",
+   "code": "03023F01",
+   "label": {
+    "en": "Steps",
+    "it": "Passi"
+   },
+   "status": "verified",
+   "note": "verified on the Band 10 (Maker 10) and on the Band 11, 29/11/2026 (Dashboard_pills)"
+  },
+  {
+   "name": "Training",
+   "code": "01099F03",
+   "label": {
+    "en": "Workout",
+    "it": "Allenamento"
+   },
+   "status": "list"
+  },
+  {
+   "name": "SportRecord",
+   "code": "010CDF01",
+   "label": {
+    "en": "Activity log",
+    "it": "Registro attività"
+   },
+   "status": "list"
+  },
+  {
+   "name": "weatherCondition",
+   "code": "030B1F02",
+   "label": {
+    "en": "Weather",
+    "it": "Meteo"
+   },
+   "status": "verified"
+  },
+  {
+   "name": "humidity",
+   "code": "030B1F02",
+   "label": {
+    "en": "Humidity (opens Weather)",
+    "it": "Umidità (apre Meteo)"
+   },
+   "status": "list"
+  },
+  {
+   "name": "UVI",
+   "code": "030B1F02",
+   "label": {
+    "en": "UV index (opens Weather)",
+    "it": "Indice UV (apre Meteo)"
+   },
+   "status": "list"
+  },
+  {
+   "name": "AQI",
+   "code": "030B1F02",
+   "label": {
+    "en": "Air quality (opens Weather)",
+    "it": "Qualità aria (apre Meteo)"
+   },
+   "status": "list"
+  },
+  {
+   "name": "musicController",
+   "code": "010C5F01",
+   "label": {
+    "en": "Music",
+    "it": "Musica"
+   },
+   "status": "list"
+  },
+  {
+   "name": "photograph",
+   "code": "010CCF01",
+   "label": {
+    "en": "Remote camera",
+    "it": "Scatto remoto"
+   },
+   "status": "list"
+  },
+  {
+   "name": "Light",
+   "code": "010CAF01",
+   "label": {
+    "en": "Torch",
+    "it": "Torcia"
+   },
+   "status": "list"
+  },
+  {
+   "name": "FindPhone",
+   "code": "010C7F02",
+   "label": {
+    "en": "Find phone",
+    "it": "Trova telefono"
+   },
+   "status": "list"
+  },
+  {
+   "name": "Phone-Mute",
+   "code": "010CDF03",
+   "label": {
+    "en": "Mute phone",
+    "it": "Silenzia il telefono"
+   },
+   "status": "list"
+  },
+  {
+   "name": "AIVS",
+   "code": "010CDF02",
+   "label": {
+    "en": "Voice assistant",
+    "it": "Assistente vocale"
+   },
+   "status": "list"
+  },
+  {
+   "name": "Setting",
+   "code": "010C6F01",
+   "label": {
+    "en": "Settings",
+    "it": "Impostazioni"
+   },
+   "status": "list"
+  },
+  {
+   "name": "Mi-Home",
+   "code": "010CFF03",
+   "label": {
+    "en": "Mi Home",
+    "it": "Mi Home"
+   },
+   "status": "list"
+  },
+  {
+   "name": "cardBag",
+   "code": "010ABF02",
+   "label": {
+    "en": "Cards",
+    "it": "Portacarte"
+   },
+   "status": "list"
+  },
+  {
+   "name": "alipayPayment",
+   "code": "010CEF01",
+   "label": {
+    "en": "Alipay",
+    "it": "Alipay"
+   },
+   "status": "list"
+  },
+  {
+   "name": "wechatPayment",
+   "code": "010D5F02",
+   "label": {
+    "en": "WeChat Pay",
+    "it": "WeChat Pay"
+   },
+   "status": "list"
+  },
+  {
+   "name": "femaleHealth",
+   "code": "010CFF01",
+   "label": {
+    "en": "Women's health",
+    "it": "Salute femminile"
+   },
+   "status": "list"
+  },
+  {
+   "name": "sleep",
+   "code": "0300CF00",
+   "label": {
+    "en": "Sleep",
+    "it": "Sonno"
+   },
+   "status": "list"
+  },
+  {
+   "name": "calorie",
+   "code": "03033F01",
+   "label": {
+    "en": "Calories",
+    "it": "Calorie"
+   },
+   "status": "list"
+  },
+  {
+   "name": "stand",
+   "code": "03043F01",
+   "label": {
+    "en": "Standing hours",
+    "it": "Ore in piedi"
+   },
+   "status": "list"
+  },
+  {
+   "name": "intensity",
+   "code": "03053F01",
+   "label": {
+    "en": "Activity index",
+    "it": "Indice di attività"
+   },
+   "status": "list"
+  },
+  {
+   "name": "Breath",
+   "code": "01094F00",
+   "label": {
+    "en": "Breathing",
+    "it": "Respirazione"
+   },
+   "status": "list"
+  },
+  {
+   "name": "Viliaty",
+   "code": "010C6F03",
+   "label": {
+    "en": "Vitality",
+    "it": "Vitalità"
+   },
+   "status": "list"
+  },
+  {
+   "name": "Mi-Share",
+   "code": "01081F03",
+   "label": {
+    "en": "Mi Share",
+    "it": "Mi Share"
+   },
+   "status": "list"
+  },
+  {
+   "name": "Lancher",
+   "code": "01081F00",
+   "label": {
+    "en": "App list",
+    "it": "Elenco applicazioni"
+   },
+   "status": "list"
+  },
+  {
+   "name": "phone",
+   "code": "010C3F02",
+   "label": {
+    "en": "Phone",
+    "it": "Telefono"
+   },
+   "status": "list"
+  },
+  {
+   "name": "contact",
+   "code": "010CEF02",
+   "label": {
+    "en": "Contacts",
+    "it": "Contatti"
+   },
+   "status": "list"
+  },
+  {
+   "name": "voice",
+   "code": "010C9F02",
+   "label": {
+    "en": "Voice recorder",
+    "it": "Voce / registratore"
+   },
+   "status": "list"
+  },
+  {
+   "name": "batteryLevel",
+   "code": "03090C00",
+   "label": {
+    "en": "Battery - does not work",
+    "it": "Batteria - non funziona"
+   },
+   "status": "dead"
+  }
+ ],
+ "slot": [
+  {
+   "code": "0004",
+   "label": {
+    "en": "nothing (the slot cannot be touched)",
+    "it": "niente (la zona non si tocca)"
+   },
+   "status": "verified"
+  },
+  {
+   "code": "1137",
+   "label": {
+    "en": "Activity (steps, calories, standing)",
+    "it": "Attività (passi, calorie, in piedi)"
+   },
+   "status": "verified"
+  },
+  {
+   "code": "1037",
+   "label": {
+    "en": "Stress",
+    "it": "Stress"
+   },
+   "status": "verified"
+  },
+  {
+   "code": "1367",
+   "label": {
+    "en": "Vitality",
+    "it": "Vitalità"
+   },
+   "status": "official"
+  },
+  {
+   "code": "1057",
+   "label": {
+    "en": "Heart rate",
+    "it": "Frequenza cardiaca"
+   },
+   "status": "verified",
+   "note": "verified on the Band 11, 26/11/2026"
+  },
+  {
+   "code": "10F7",
+   "label": {
+    "en": "Workouts",
+    "it": "Allenamenti"
+   },
+   "status": "official"
+  },
+  {
+   "code": "10C7",
+   "label": {
+    "en": "Sleep",
+    "it": "Sonno"
+   },
+   "status": "official",
+   "note": "Band 11 official faces"
+  },
+  {
+   "code": "10E7",
+   "label": {
+    "en": "Blood oxygen",
+    "it": "Ossigeno nel sangue"
+   },
+   "status": "official",
+   "note": "Band 11 official faces"
+  },
+  {
+   "code": "1217",
+   "label": {
+    "en": "Weather",
+    "it": "Meteo"
+   },
+   "status": "official",
+   "note": "Band 11 official faces"
+  },
+  {
+   "code": "1004",
+   "label": {
+    "en": "Battery (?)",
+    "it": "Batteria (?)"
+   },
+   "status": "dead",
+   "note": "Band 11 official faces; on the wrist (Band 11, 26/11/2026) it opens nothing; confirmed on 29/11/2026 (Dashboard_pills)"
+  }
+ ],
+ "row": [
+  {
+   "code": "5000",
+   "label": {
+    "en": "nothing",
+    "it": "niente"
+   },
+   "status": "verified"
+  },
+  {
+   "code": "5133",
+   "label": {
+    "en": "Activity",
+    "it": "Attività"
+   },
+   "status": "verified"
+  },
+  {
+   "code": "5053",
+   "label": {
+    "en": "Heart rate",
+    "it": "Frequenza cardiaca"
+   },
+   "status": "verified"
+  },
+  {
+   "code": "5213",
+   "label": {
+    "en": "Weather",
+    "it": "Meteo"
+   },
+   "status": "verified"
+  }
+ ],
+ "_comment_row": "Rows must use 0x5xxx codes. Verified on the Band 11 (26/11/2026): with 0x11F3 every child of the row was drawn at the start of the row, overlapped; with 0x5xxx the children are laid out in a line. It seems that the 0x1xxx codes (1000, 1133, 1053, 1213, 1283, 11F3, 10C3, 10E3, 1033, seen in Band 11 official files) belong to other blocks whose children have a position of their own: they are not listed here."
+}

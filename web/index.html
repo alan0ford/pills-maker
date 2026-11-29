@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pills Maker</title>
+<link rel="stylesheet" href="/web/style.css">
+<link rel="icon" href="/web/favicon.png">
+</head>
+<body>
+<div id="app">
+<header>
+  <button id="bOpen" data-t="tb.open"></button>
+  <button id="bNew" data-t="tb.new"></button>
+  <button id="bBin" data-t="tb.bin"></button>
+  <button id="bSave" class="primary" data-t="tb.save"></button>
+  <button id="bCompile" data-t="tb.compile"></button>
+  <button id="bFolder" data-t="tb.folder"></button>
+  <span class="sep"></span>
+  <button id="bUndo" data-tt="tb.undo">↶</button><button id="bRedo" data-tt="tb.redo">↷</button>
+  <span class="sep"></span>
+  <span id="faces"></span>
+  <span id="slotPick"></span>
+  <span class="sep"></span>
+  <label class="dim"><span data-t="tb.zoom"></span> <select id="zoom"><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select></label>
+  <label class="dim"><span data-t="tb.grid"></span> <select id="grid"><option value="1" data-t="tb.grid.none"></option><option selected>2</option><option>4</option><option>5</option><option>8</option><option>10</option></select></label>
+  <label class="dim"><input type="checkbox" id="chkEdges" checked> <span data-t="tb.edges"></span></label>
+  <label class="dim" data-tt="tb.guides.tip"><input type="checkbox" id="chkGuides" checked> <span data-t="tb.guides"></span></label>
+  <label class="dim"><input type="checkbox" id="chkClock"> <span data-t="tb.clock"></span></label>
+  <span style="flex:1"></span>
+  <span class="title" id="title"></span><span class="dirty" id="dirty"></span>
+</header>
+<main>
+  <div class="col">
+    <div class="box" id="elBox">
+      <h3><span data-t="el.title"></span> <span class="sp"></span>
+        <button id="bAdd" data-tt="el.add">+</button>
+        <button id="bDup" data-tt="el.dup">⧉</button>
+        <button id="bCopy" class="ico" data-tt="el.copy"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5.5" y="5.5" width="8" height="9" rx="1"/><path d="M10.5 3.5v-1a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h1"/></svg></button>
+        <button id="bPaste" class="ico" data-tt="el.paste"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 2.5H3.5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/><path d="M11 2.5h1.5a1 1 0 0 1 1 1v2"/><rect x="5" y="1.5" width="6" height="2.5" rx=".8"/><rect x="7.5" y="7" width="6.5" height="7.5" rx="1"/></svg></button>
+        <button id="bUp" data-tt="el.up">▲</button>
+        <button id="bDown" data-tt="el.down">▼</button>
+        <button id="bDel" data-tt="el.del">✕</button>
+      </h3>
+      <div id="ctxBar"></div>
+      <div class="scroll" id="elList"></div>
+    </div>
+    <div class="box" id="resBox">
+      <h3><span data-t="res.title"></span> <span class="sp"></span>
+        <button id="bImport" data-tt="res.import">+</button>
+        <button id="bMakeList" data-tt="res.makelist">≣</button>
+        <button id="bImgFolder" data-tt="res.folder">&#128193;</button>
+        <button id="bRefresh" data-tt="res.refresh">&#8635;</button>
+      </h3>
+      <div style="padding:4px 6px 0"><input type="text" id="search" data-tp="res.search"></div>
+      <div class="scroll"><div id="resGrid"></div></div>
+      <div class="nota" style="padding:0 8px 6px" data-t="res.hint"></div>
+    </div>
+  </div>
+  <div id="center">
+    <div id="ctxBanner" style="display:none"></div>
+    <canvas id="canvas" width="212" height="520"></canvas>
+    <div id="coord"></div>
+  </div>
+  <div class="col"><div class="scroll" id="props"></div></div>
+</main>
+<footer id="foot">
+  <div class="bar">
+    <span id="logBar">▸ <span data-t="foot.messages"></span></span>
+    <span style="flex:1"></span>
+    <span id="valBar">▸ <span data-t="foot.values"></span></span>
+    <label><input type="checkbox" id="chkLive" checked> <span data-t="foot.live"></span></label>
+    <label><input type="checkbox" id="chkFull"> <span data-t="foot.full"></span></label>
+    <label data-tt="foot.overlay.tip"><span data-t="foot.overlay"></span> <select id="overlay">
+      <option value="" data-t="foot.overlay.none"></option>
+      <option value="b10" data-t="foot.overlay.b10"></option>
+      <option value="b11" data-t="foot.overlay.b11"></option>
+      <option value="dnd11" data-t="foot.overlay.dnd11"></option></select></label>
+    <!-- the language lives down here: the bar above stays on one line -->
+    <select id="lang" data-tt="tb.lang"></select>
+  </div>
+  <pre id="log"></pre>
+  <div id="valPanel"></div>
+</footer>
+</div>
+<div id="veil"><div class="dialog" id="dialog"></div></div>
+<div id="toast"></div>
+<input type="file" id="fileInput" accept=".png" multiple style="display:none">
+<script src="/web/i18n.js"></script>
+<script src="/web/model.js"></script>
+<script src="/web/render.js"></script>
+<script src="/web/app.js"></script>
+</body>
+</html>
