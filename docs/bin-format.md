@@ -259,13 +259,14 @@ app on touch (`0x5000` none), `+44` per child `[u32 0][index u24][type]`
 height, u16 width, u32 flags. The band places the children one after the
 other while drawing (**verified**).
 
-**Space before a child** (**official**, e.g. 120917346949): a nested row of
-its own before the child, with app `0x5000`, flags `0x001` (column), width =
-the space (height, in a vertical row) and one 4×4 transparent image inside;
-the gap of the row comes before and after it, as for any child. Spacers made
-this way worked on the wrist with the Band 10 Maker (31/10/2026). Pills Maker
-writes one (named `space`, as large as the row across it, one block per size)
-for *Space before*: not yet tested on the wrist.
+**Space before a child.** The official files (e.g. 120917346949) put a nested
+row of its own before the child: app `0x5000`, flags `0x001` (column), width =
+the space, one 4×4 transparent image inside; they do it only in rows that are
+not centred. In a centred row (flag `0x004`) such a group made the band draw
+the whole row from the left (Band 11, 07/12/2026). Pills Maker therefore
+writes *Space before* as a plain transparent image, n px long along the row
+and 4 px across, placed like any other child; the gap of the row comes before
+and after it.
 
 The app of a row must be a `0x5xxx` code (`0x5000` none, `0x5133` activity,
 `0x5053` heart rate, `0x5213` weather, all four **verified**): with `0x11F3`, a code that Band 11

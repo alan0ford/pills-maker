@@ -132,7 +132,7 @@ def main():
         assert len(f.sections[container.ELEMENTS]) == 15
         # the digits inside the row and inside the choice are widgets too
         assert kinds(f, container.WIDGETS) == {"digits": 6, "imagelist": 1, "hand": 2, "arc": 2, "bar": 1}
-        assert kinds(f, container.T9) == {"jump": 1, "row": 2, "choice": 2}   # the row and its spacer
+        assert kinds(f, container.T9) == {"jump": 1, "row": 1, "choice": 2}
         assert kinds(f, container.GROUPS) == {"choices": 1, "system_widget": 1}
         assert len(f.sections[container.ANIMS]) == 1 and len(f.sections[container.LABELS]) == 2
         w = [blocks.decode(7, e.data) for e in f.sections[container.WIDGETS]]
@@ -149,12 +149,11 @@ def main():
                     for e in f.sections[container.T9] if blocks.decode(9, e.data)["kind"] == "row")
         row = rows["date"][1]
         assert row["app"] == 0x5213 and len(row["children"]) == 5
-        # "space before": one spacer group (as in the official files), shared, before the parent
-        sp_index, sp = rows["space"]
-        assert [(c["type"], c["index"]) for c in row["children"]][1::2] == [(9, sp_index)] * 2
-        assert sp_index < rows["date"][0] and (sp["w"], sp["h"], sp["flags"], sp["app"]) == (6, 4, 1, 0x5000)
-        blank = dict((e.index, e.data) for e in f.sections[container.IMAGES])[sp["children"][0]["index"]]
-        assert sp["children"][0]["type"] == 2 and tuple(blank[4:8]) == (4, 0, 4, 0)
+        # "space before": a transparent picture 6×4, one for both pieces
+        spaces = [(c["type"], c["index"]) for c in row["children"]][1::2]
+        assert spaces[0] == spaces[1] and spaces[0][0] == 2
+        blank = dict((e.index, e.data) for e in f.sections[container.IMAGES])[spaces[0][1]]
+        assert tuple(blank[4:8]) == (6, 0, 4, 0)
         # the size of the .bin: a warning above the largest official watchfaces
         assert not project.size_warnings(len(data))
         assert len(project.size_warnings(project.LARGEST_OFFICIAL_BAND10 + 1)) == 1

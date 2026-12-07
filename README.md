@@ -6,7 +6,7 @@ the band installs.
 
 *Italiano più sotto.*
 
-> **Beta (1.0.0-beta.2).** Watchfaces made with it (format `0x0800`) are
+> **Beta (1.0.0-beta.3).** Watchfaces made with it (format `0x0800`) are
 > tested on the Band 10 and 11. Read the [disclaimer](#disclaimer) before
 > installing anything on your band.
 

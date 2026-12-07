@@ -322,14 +322,14 @@ function childSize(el) {
 }
 
 // the pieces of a row as the band sees them: a "space before" is a piece of its own
-// (an empty group n px long, as large as the row across it: see docs/bin-format.md),
+// (a transparent picture n px long, 4 px across: see docs/bin-format.md),
 // so the gap of the row comes before and after it as for any piece
 function rowItems(el) {
   const column = rowFlags(el.flags || 0).column;
   const out = [];
   for (const c of el.children || []) {
     const n = Math.max(0, Math.round(c.space_before || 0));
-    if (n) out.push({space: column ? [el.w || 4, n] : [n, el.h || 4]});
+    if (n) out.push({space: column ? [4, n] : [n, 4]});
     out.push({child: c});
   }
   return out;
@@ -529,6 +529,9 @@ function renderPreview(face) {
   const c = document.createElement('canvas');
   c.width = SCREEN[0]; c.height = SCREEN[1];
   const ctx = c.getContext('2d');
+  // black inside the pill and transparent corners, as the official previews
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, c.width, c.height);
   drawFace(ctx, face, {live: false, full: false});
   pillMask(ctx);
   return c.toDataURL('image/png').split(',')[1];

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.3 — 07/12/2026
+- Rows: *Space before* is now a transparent picture. Written as a group of its
+  own (beta.2), it made the band draw a centred row from the left.
+- The preview of the face is black inside the pill, with transparent corners,
+  as the official ones (it was transparent).
+
 ## 1.0.0-beta.2 — 07/12/2026
 - **?** button: opens the manual in a new tab, read from the disk by Pills
   Maker (works offline).

@@ -311,32 +311,24 @@ class _FaceCompiler(object):
             self.paths[key] = self._add(container.LISTS, self.L.list(rel))
         return self.paths[key]
 
-    def blank(self):
-        """A 4×4 transparent picture: what the spacers of the official files hold."""
-        key = (container.IMAGES, None)
+    def blank(self, w, h):
+        """A transparent picture w×h (one block for each size, shared)."""
+        key = (container.IMAGES, None, w, h)
         if key not in self.paths:
-            frame = images.Frame(images.PAL8, 4, 4, bytes(1024 + 16))
+            frame = images.Frame(images.PAL8, w, h, bytes(1024 + w * h))
             self.paths[key] = self._add(container.IMAGES,
                                         images.encode_block(images.ImageBlock([frame], False)))
         return self.paths[key]
 
     def spacer(self, n, row):
-        """"Space before" a piece of a row, made as the official files do (e.g.
-        120917346949): a group of its own (flags 1, column) n px long along the
-        row, holding a 4×4 transparent picture; across the row it is as large as
-        the row. One block for each size, shared."""
+        """"Space before" a piece of a row: a transparent picture n px long along
+        the row (4 px across), placed by the band like any other piece.
+        Not a nested group as in the official files (120917346949): with one
+        inside, a centred row was drawn from the left (Band 11, 07/12/2026)."""
         if isinstance(n, bool) or not isinstance(n, (int, float)) or n != int(n) or not 0 < n <= 520:
             raise ProjectError(tr("cerr.space_before", n))
         n = int(n)
-        column = row.get("flags", 0) & 1
-        across = row.get("w" if column else "h", 0) or 4
-        w, h = (across, n) if column else (n, across)
-        key = (container.T9, None, w, h)
-        if key not in self.paths:
-            o = {"kind": "row", "name": "space", "app": 0x5000, "w": w, "h": h, "flags": 1,
-                 "children": [{"type": 2, "index": self.blank(), "pad": 0}]}
-            self.paths[key] = self._add(container.T9, blocks.encode_t9(o, self.wide))
-        return self.paths[key]
+        return self.blank(4, n) if row.get("flags", 0) & 1 else self.blank(n, 4)
 
     def label(self, lab):
         if lab is None:
@@ -411,7 +403,7 @@ class _FaceCompiler(object):
             for k, ch in enumerate(el["children"]):
                 where = tr("cerr.child", k + 1, _el_what(ch))
                 if ch.get("space_before"):
-                    children.append({"type": 9, "pad": 0,
+                    children.append({"type": 2, "pad": 0,
                                      "index": self.at(where, self.spacer, ch["space_before"], el)})
                 ct, ci = self.at(where, self.element, ch)
                 children.append({"type": ct, "index": ci, "pad": ch.get("bin", {}).get("pad", 0)})
