@@ -69,7 +69,7 @@ rounded ends.
 | Arc, Bar | fill with the data | min/max ≤ 255, or *Ends from data* (needs the indicator); the background goes **before** the arc |
 | Animation | a list in sequence | ms per frame, repetitions (0 = forever) |
 | Touch area | opens an app | not in the AOD, not in complications |
-| Row | lines up numbers and pictures (date, temperature…) | touch app `0x5…` only; *Space before* on a piece: empty px before it |
+| Row | lines up numbers and pictures (date, temperature…) | touch app `0x5…` only; *Space before* on a piece: empty px before it; digits in a row are always aligned left |
 | Complication | a box the user picks from the gear menu | see below |
 | Steps/heart graph | histogram drawn by the band | one per face |
 

@@ -71,7 +71,7 @@ con le estremità arrotondate.
 | Arco, Barra | riempimento col dato | min/max ≤ 255, oppure *Estremi dai dati* (serve l'indicatore); il fondo va **prima** dell'arco |
 | Animazione | una lista in sequenza | ms per fotogramma, ripetizioni (0 = sempre) |
 | Zona di tocco | apre un'app | non nell'AOD, non nelle complicazioni |
-| Riga | mette in fila cifre e immagini (data, temperatura…) | app al tocco solo `0x5…`; *Spazio prima* su un pezzo: px vuoti prima di lui |
+| Riga | mette in fila cifre e immagini (data, temperatura…) | app al tocco solo `0x5…`; *Spazio prima* su un pezzo: px vuoti prima di lui; le cifre nella riga sono sempre allineate a sinistra |
 | Complicazione | riquadro che l'utente sceglie dall'ingranaggio | vedi sotto |
 | Grafico passi/cardio | istogramma disegnato dalla band | uno per faccia |
 

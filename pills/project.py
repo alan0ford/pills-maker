@@ -322,9 +322,9 @@ class _FaceCompiler(object):
 
     def spacer(self, n, row):
         """"Space before" a piece of a row: a transparent picture n px long along
-        the row (4 px across), placed by the band like any other piece.
-        Not a nested group as in the official files (120917346949): with one
-        inside, a centred row was drawn from the left (Band 11, 07/12/2026)."""
+        the row (4 px across), placed by the band like any other piece. (The
+        official files and the Band 10 Maker use a nested group of their own,
+        n px wide, holding a 4×4 transparent picture: e.g. 120917346949.)"""
         if isinstance(n, bool) or not isinstance(n, (int, float)) or n != int(n) or not 0 < n <= 520:
             raise ProjectError(tr("cerr.space_before", n))
         n = int(n)
@@ -405,6 +405,11 @@ class _FaceCompiler(object):
                 if ch.get("space_before"):
                     children.append({"type": 2, "pad": 0,
                                      "index": self.at(where, self.spacer, ch["space_before"], el)})
+                if ch.get("type") == "number" and ch.get("align", "left") not in ("left", 1):
+                    # in a row the band places the piece: its digits are aligned left in every
+                    # official file, and the editor draws them so. Aligned right, the band drew
+                    # the whole row about 24 px to the left (Band 11, 07/12/2026)
+                    ch = dict(ch, align="left")
                 ct, ci = self.at(where, self.element, ch)
                 children.append({"type": ct, "index": ci, "pad": ch.get("bin", {}).get("pad", 0)})
             if (el.get("app", 0x5000) >> 12) != 5:

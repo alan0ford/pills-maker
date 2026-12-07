@@ -529,10 +529,13 @@ function renderPreview(face) {
   const c = document.createElement('canvas');
   c.width = SCREEN[0]; c.height = SCREEN[1];
   const ctx = c.getContext('2d');
-  // black inside the pill and transparent corners, as the official previews
+  drawFace(ctx, face, {live: false, full: false});   // (it clears the canvas first)
+  // then black under the face, and transparent corners, as the official previews
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-over';
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, c.width, c.height);
-  drawFace(ctx, face, {live: false, full: false});
+  ctx.restore();
   pillMask(ctx);
   return c.toDataURL('image/png').split(',')[1];
 }

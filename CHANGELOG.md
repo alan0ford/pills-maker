@@ -1,8 +1,16 @@
 # Changelog
 
+## 1.0.0-beta.4 — 07/12/2026
+- Rows: the digits of a row are always written aligned left, as in the
+  official files and as the editor draws them. Aligned right, the band drew
+  a centred row about 24 px to the left. This, not the way *Space before* is
+  written, was the cause of the shifted row of beta.2.
+- Preview of the face: now really black inside the pill. The change in
+  beta.3 did not work: drawing the face cleared the black first.
+
 ## 1.0.0-beta.3 — 07/12/2026
-- Rows: *Space before* is now a transparent picture. Written as a group of its
-  own (beta.2), it made the band draw a centred row from the left.
+- Rows: *Space before* is now a transparent picture (in beta.2 it was a group
+  of its own, as in the official files).
 - The preview of the face is black inside the pill, with transparent corners,
   as the official ones (it was transparent).
 

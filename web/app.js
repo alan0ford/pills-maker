@@ -672,7 +672,10 @@ function elementForm(el, isChild) {
         if (st === 'unknown') out.push(h('div', {class: 'warn'}, t('chk.unknowndata')));
         break;
       }
-      case 'align': out.push(fieldRow(label, selectInput(el, key, ALIGNS.map(a => [a, t('align.' + a)])))); break;
+      case 'align':
+        // in a row the digits are always aligned left (as in the official files; the compiler writes so)
+        if (isChild) { out.push(h('div', {class: 'nota'}, t('row.align.note'))); break; }
+        out.push(fieldRow(label, selectInput(el, key, ALIGNS.map(a => [a, t('align.' + a)])))); break;
       case 'unitrule': out.push(fieldRow(label, selectInput(el, key, [['', t('unit.always')], ['2', t('unit.only')]],
                                                        v => v === '' ? '' : +v))); break;
       case 'thresholds': out.push(fieldRow(label, thresholdsInput(el))); break;

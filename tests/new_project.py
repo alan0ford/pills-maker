@@ -80,7 +80,7 @@ PROJECT = {"pills": 1, "id": "123456789", "name": "Test", "faces": [
              {"type": "number", "data": "day", "digits": 2, "zeros": True, "images": "images/digits/"},
              {"type": "image", "image": "images/slash.png", "space_before": 6},
              {"type": "number", "data": "month", "digits": 2, "zeros": True, "images": "images/digits/",
-              "space_before": 6}]},
+              "space_before": 6, "align": "right"}]},
         {"type": "slot", "x": 16, "y": 16, "slot": 0},
         {"type": "system_widget", "x": 0, "y": 160, "hex": "00003000920c000000000000"}],
      "slots": [{"choices": [
@@ -149,6 +149,8 @@ def main():
                     for e in f.sections[container.T9] if blocks.decode(9, e.data)["kind"] == "row")
         row = rows["date"][1]
         assert row["app"] == 0x5213 and len(row["children"]) == 5
+        # digits in a row: always aligned left (here the month asks for right)
+        assert by("digits", "1012")[0]["low"] & 3 == 1
         # "space before": a transparent picture 6×4, one for both pieces
         spaces = [(c["type"], c["index"]) for c in row["children"]][1::2]
         assert spaces[0] == spaces[1] and spaces[0][0] == 2

@@ -390,3 +390,4 @@ row.space.note = Space before: empty px before this piece, on top of the gap bet
 cerr.space_before = Space before: {0} is not valid, it must be a whole number of pixels from 0 to 520.
 cwarn.size_b10 = The .bin weighs {0} KB, more than the largest official Band 10 watchface ({1} KB): it is not known whether the Band 10 installs it.
 cwarn.size_b11 = The .bin weighs {0} KB, more than the largest official watchface of the Band 11 too ({1} KB): it is not known whether the band installs it.
+row.align.note = In a row the digits are always aligned left (as in the official files): the row decides where they go.

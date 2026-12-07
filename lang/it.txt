@@ -387,3 +387,4 @@ row.space.note = Spazio prima: px vuoti prima di questo pezzo, oltre allo spazio
 cerr.space_before = Spazio prima: {0} non va bene, serve un numero intero di pixel da 0 a 520.
 cwarn.size_b10 = Il .bin pesa {0} KB, più del più grande quadrante ufficiale della Band 10 ({1} KB): non sappiamo se la Band 10 lo installa.
 cwarn.size_b11 = Il .bin pesa {0} KB, più del più grande quadrante ufficiale anche della Band 11 ({1} KB): non sappiamo se la band lo installa.
+row.align.note = Nella riga le cifre sono sempre allineate a sinistra (come nelle ufficiali): la posizione la decide la riga.
