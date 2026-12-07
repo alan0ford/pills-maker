@@ -194,9 +194,18 @@ drawn where the element is in the list: a picture that comes later covers it.
 flat ends or `0x0F` round ends, `+20` data code of the start, `+24` data
 code of the end, `+40` indicator image (**required**: without it nothing is
 drawn; a transparent one is enough), `+44` indicator radius.
+On a vertical bar the band centres the indicator on the end of the fill along
+the bar, but not across it: its left edge goes to the end of the fill minus half
+the bar width (`+38`), as if it were as wide as the bar (two wrist photos,
+04/12/2026; a horizontal bar is assumed alike, not seen). An indicator wider
+than the bar sticks out on the right only: to centre it, make the bar (and its
+pictures, with transparent margins) as wide as the indicator. With round ends
+the fill goes half the bar width beyond the end point, past the indicator: use
+flat ends (`0x0E`) when the indicator should sit on the top of the fill.
 
-**Text** (Band 11 official files, not decoded yet): system font, straight or
-along an arc, with data inside.
+**Text** (official files of both bands, e.g. Band 10 120917353403 and the new
+Band 11 files; not decoded yet): system font, straight or along an arc, with
+data inside.
 
 ## 6. Groups (type 8)
 
@@ -250,6 +259,14 @@ app on touch (`0x5000` none), `+44` per child `[u32 0][index u24][type]`
 height, u16 width, u32 flags. The band places the children one after the
 other while drawing (**verified**).
 
+**Space before a child** (**official**, e.g. 120917346949): a nested row of
+its own before the child, with app `0x5000`, flags `0x001` (column), width =
+the space (height, in a vertical row) and one 4×4 transparent image inside;
+the gap of the row comes before and after it, as for any child. Spacers made
+this way worked on the wrist with the Band 10 Maker (31/10/2026). Pills Maker
+writes one (named `space`, as large as the row across it, one block per size)
+for *Space before*: not yet tested on the wrist.
+
 The app of a row must be a `0x5xxx` code (`0x5000` none, `0x5133` activity,
 `0x5053` heart rate, `0x5213` weather, all four **verified**): with `0x11F3`, a code that Band 11
 official files use on other blocks, every child of the row was drawn at the
@@ -267,3 +284,10 @@ therefore writes `0x0800` for new projects.
 u32 mask of the languages present, u32 0, one u32 length per language, then
 the UTF-8 texts. Bit order: en zh zh_TW ja es fr de ru pt_BR pt it ko tr nl
 th sv da vi nb pl fi id el ro cs uk hu sk zh_HK he ar.
+
+## 9. File size
+
+The official files we have (`resource.bin`, measured on 07/12/2026): Band 10,
+32 files from 110 KB to 4008 KB (the largest is 120917349043); Band 11, 5
+files from 280 KB to 6864 KB (120917429585). Whether the band takes a larger
+file is not known: Pills Maker warns above these sizes.

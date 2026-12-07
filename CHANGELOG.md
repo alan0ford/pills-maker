@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0-beta.2 — 07/12/2026
+- **?** button: opens the manual in a new tab, read from the disk by Pills
+  Maker (works offline).
+- Rows: *Space before* on every piece, empty pixels before it (written as the
+  official files do: a group of its own).
+- Compiler: a warning when the `.bin` is larger than the largest official
+  watchface (Band 10: 4008 KB; Band 11: 6864 KB).
+- Preview: the indicator of a bar is placed like the band does: centred on the
+  end of the fill along the bar, edge on the edge of the bar across it (no
+  longer centred both ways).
+- Docs: PillsTransfer to install the `.bin`; on Linux and macOS start with
+  `sh pills_maker.sh`.
+
 ## 1.0.0-beta.1 — 29/11/2026
 First public beta.
 - User manual in English and Italian (`docs/manual.md`, `docs/manuale.md`).

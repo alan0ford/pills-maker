@@ -17,6 +17,7 @@ import base64
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -25,13 +26,14 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
-from . import __version__, container, extract, project
+from . import __version__, container, extract, manual, project
 from .i18n import available, set_language, tr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 LANG = os.path.join(ROOT, "lang")
 CATALOG = os.path.join(ROOT, "pills", "catalog")
+DOCS = os.path.join(ROOT, "docs")
 CONFIG = os.path.join(os.path.expanduser("~"), ".pills-maker.json")
 CLIP = os.path.join(os.path.expanduser("~"), ".pills-maker-clipboard.json")
 PICTURE_KEYS = ("image", "image2", "unit", "texture", "background", "indicator", "images", "frames")
@@ -358,6 +360,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         self._send(body, TYPES.get(os.path.splitext(path)[1].lower(), "application/octet-stream"))
 
+    def _manual(self, name):
+        """A Markdown file of docs/ as a page: the "?" button of the editor."""
+        if not re.match(r"^[A-Za-z0-9_-]+\.md$", name):
+            return self.send_error(404)
+        try:
+            with open(os.path.join(DOCS, name), encoding="utf-8") as f:
+                text = f.read()
+        except OSError:
+            return self.send_error(404)
+        body = manual.page(text, name, "it" if name == "manuale.md" else "en")
+        self._send(body.encode("utf-8"), TYPES[".html"])
+
     def _host_ok(self):
         host = (self.headers.get("Host") or "").split(":")[0]
         return host in ("127.0.0.1", "localhost")
@@ -375,6 +389,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._file(safe_rel(LANG, p[6:]))
         if p.startswith("/catalog/"):
             return self._file(safe_rel(CATALOG, p[9:]))
+        if p == "/manual" or p.startswith("/manual/"):
+            return self._manual(p[8:] or "manual.md")
         if p == "/proj":
             q = parse_qs(u.query)
             try:

@@ -311,6 +311,33 @@ class _FaceCompiler(object):
             self.paths[key] = self._add(container.LISTS, self.L.list(rel))
         return self.paths[key]
 
+    def blank(self):
+        """A 4×4 transparent picture: what the spacers of the official files hold."""
+        key = (container.IMAGES, None)
+        if key not in self.paths:
+            frame = images.Frame(images.PAL8, 4, 4, bytes(1024 + 16))
+            self.paths[key] = self._add(container.IMAGES,
+                                        images.encode_block(images.ImageBlock([frame], False)))
+        return self.paths[key]
+
+    def spacer(self, n, row):
+        """"Space before" a piece of a row, made as the official files do (e.g.
+        120917346949): a group of its own (flags 1, column) n px long along the
+        row, holding a 4×4 transparent picture; across the row it is as large as
+        the row. One block for each size, shared."""
+        if isinstance(n, bool) or not isinstance(n, (int, float)) or n != int(n) or not 0 < n <= 520:
+            raise ProjectError(tr("cerr.space_before", n))
+        n = int(n)
+        column = row.get("flags", 0) & 1
+        across = row.get("w" if column else "h", 0) or 4
+        w, h = (across, n) if column else (n, across)
+        key = (container.T9, None, w, h)
+        if key not in self.paths:
+            o = {"kind": "row", "name": "space", "app": 0x5000, "w": w, "h": h, "flags": 1,
+                 "children": [{"type": 2, "index": self.blank(), "pad": 0}]}
+            self.paths[key] = self._add(container.T9, blocks.encode_t9(o, self.wide))
+        return self.paths[key]
+
     def label(self, lab):
         if lab is None:
             return None
@@ -382,7 +409,11 @@ class _FaceCompiler(object):
         if t == "row":
             children = []
             for k, ch in enumerate(el["children"]):
-                ct, ci = self.at(tr("cerr.child", k + 1, _el_what(ch)), self.element, ch)
+                where = tr("cerr.child", k + 1, _el_what(ch))
+                if ch.get("space_before"):
+                    children.append({"type": 9, "pad": 0,
+                                     "index": self.at(where, self.spacer, ch["space_before"], el)})
+                ct, ci = self.at(where, self.element, ch)
                 children.append({"type": ct, "index": ci, "pad": ch.get("bin", {}).get("pad", 0)})
             if (el.get("app", 0x5000) >> 12) != 5:
                 self.warn(tr("cwarn.row_app", "0x%04X" % el["app"]))
@@ -658,6 +689,27 @@ def _rotate_hands(proj, L):
                     fix(el)
 
 
+# The largest official watchfaces we have (their resource.bin, measured on
+# 7/12/2026): Band 10, 32 files from 110 KB to 4008 KB (the largest is
+# 120917349043); Band 11, 5 files from 280 KB to 6864 KB (120917429585).
+# Whether the band takes a larger file is not known: only a warning.
+LARGEST_OFFICIAL_BAND10 = 4104482
+LARGEST_OFFICIAL_BAND11 = 7028715
+
+
+def _kb(n):
+    return int(round(n / 1024.0))
+
+
+def size_warnings(n):
+    """Warnings about a .bin of n bytes (none, or one)."""
+    if n > LARGEST_OFFICIAL_BAND11:
+        return [tr("cwarn.size_b11", _kb(n), _kb(LARGEST_OFFICIAL_BAND11))]
+    if n > LARGEST_OFFICIAL_BAND10:
+        return [tr("cwarn.size_b10", _kb(n), _kb(LARGEST_OFFICIAL_BAND10))]
+    return []
+
+
 def compile_project(folder, proj=None):
     """Project folder -> (Container, warnings)."""
     if proj is None:
@@ -696,4 +748,6 @@ def compile_project(folder, proj=None):
         fc = _FaceCompiler(face, L, warn, wide)
         fc.path = [_face_label(face, n + 1)]
         c.faces.append(_located(fc.path[0], fc.run, long_faces))
+    for msg in size_warnings(len(container.write(c))):
+        warn(msg)
     return c, warnings

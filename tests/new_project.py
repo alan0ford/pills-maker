@@ -78,8 +78,9 @@ PROJECT = {"pills": 1, "id": "123456789", "name": "Test", "faces": [
         {"type": "row", "x": 40, "y": 330, "name": "date", "app": 0x5213, "w": 0, "h": 0,
          "flags": 0x120, "children": [
              {"type": "number", "data": "day", "digits": 2, "zeros": True, "images": "images/digits/"},
-             {"type": "image", "image": "images/slash.png"},
-             {"type": "number", "data": "month", "digits": 2, "zeros": True, "images": "images/digits/"}]},
+             {"type": "image", "image": "images/slash.png", "space_before": 6},
+             {"type": "number", "data": "month", "digits": 2, "zeros": True, "images": "images/digits/",
+              "space_before": 6}]},
         {"type": "slot", "x": 16, "y": 16, "slot": 0},
         {"type": "system_widget", "x": 0, "y": 160, "hex": "00003000920c000000000000"}],
      "slots": [{"choices": [
@@ -131,7 +132,7 @@ def main():
         assert len(f.sections[container.ELEMENTS]) == 15
         # the digits inside the row and inside the choice are widgets too
         assert kinds(f, container.WIDGETS) == {"digits": 6, "imagelist": 1, "hand": 2, "arc": 2, "bar": 1}
-        assert kinds(f, container.T9) == {"jump": 1, "row": 1, "choice": 2}
+        assert kinds(f, container.T9) == {"jump": 1, "row": 2, "choice": 2}   # the row and its spacer
         assert kinds(f, container.GROUPS) == {"choices": 1, "system_widget": 1}
         assert len(f.sections[container.ANIMS]) == 1 and len(f.sections[container.LABELS]) == 2
         w = [blocks.decode(7, e.data) for e in f.sections[container.WIDGETS]]
@@ -144,9 +145,21 @@ def main():
         arcs = dict((x["length"], x) for x in w if x["kind"] == "arc")
         assert arcs[40]["start"] == -1100 and arcs[40]["span"] == 2200 and arcs[52]["min_data"] == "2032"
         assert by("hand", "1811")[0]["pivot_x"] != 4                      # turned by the compiler
-        row = [blocks.decode(9, e.data) for e in f.sections[container.T9]
-               if blocks.decode(9, e.data)["kind"] == "row"][0]
-        assert row["app"] == 0x5213 and len(row["children"]) == 3
+        rows = dict((blocks.decode(9, e.data)["name"], (e.index, blocks.decode(9, e.data)))
+                    for e in f.sections[container.T9] if blocks.decode(9, e.data)["kind"] == "row")
+        row = rows["date"][1]
+        assert row["app"] == 0x5213 and len(row["children"]) == 5
+        # "space before": one spacer group (as in the official files), shared, before the parent
+        sp_index, sp = rows["space"]
+        assert [(c["type"], c["index"]) for c in row["children"]][1::2] == [(9, sp_index)] * 2
+        assert sp_index < rows["date"][0] and (sp["w"], sp["h"], sp["flags"], sp["app"]) == (6, 4, 1, 0x5000)
+        blank = dict((e.index, e.data) for e in f.sections[container.IMAGES])[sp["children"][0]["index"]]
+        assert sp["children"][0]["type"] == 2 and tuple(blank[4:8]) == (4, 0, 4, 0)
+        # the size of the .bin: a warning above the largest official watchfaces
+        assert not project.size_warnings(len(data))
+        assert len(project.size_warnings(project.LARGEST_OFFICIAL_BAND10 + 1)) == 1
+        assert project.size_warnings(project.LARGEST_OFFICIAL_BAND11 + 1) != \
+            project.size_warnings(project.LARGEST_OFFICIAL_BAND10 + 1)
         fmt = dict((tuple(e.data[4:8]), e.data[0]) for e in f.sections[container.IMAGES])
         assert fmt[(40, 0, 40, 0)] == 0                              # grad: 32 bit
         assert fmt[(212, 0, 8, 2)] == 16                             # bg (212x520): palette
@@ -171,6 +184,8 @@ def main():
                   ["images/odd/", "01.png 12×30"])
         must_fail(d, lambda p, d: p["faces"][0]["slots"][0]["choices"][1]["elements"][0].update(x=0),
                   ["16"])
+        must_fail(d, lambda p, d: p["faces"][0]["elements"][12]["children"][1].update(space_before=-3),
+                  ["-3"])
         print("new project: ok (%d bytes)%s" % (len(data), "".join("\n  ! " + x for x in warn)))
     finally:
         shutil.rmtree(d, ignore_errors=True)

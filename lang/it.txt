@@ -379,3 +379,11 @@ chk.rowname40 = {0}: il nome della riga "{1}" è più lungo di 40 byte
 chk.rowtwice = Due righe con lo stesso nome "{0}"
 chk.noid = Id vuoto: il compilatore lo accetta, ma l'app potrebbe non distinguere il quadrante
 chk.slotoverlap = Le zone delle complicazioni {0} e {1} si sovrappongono: il tocco potrebbe finire sulla zona sbagliata
+
+# 1.0.0-beta.2 (7/12/2026)
+tb.help = Manuale (si apre in una scheda nuova)
+f.space_before = Spazio prima
+row.space.note = Spazio prima: px vuoti prima di questo pezzo, oltre allo spazio fra i pezzi della riga. 0 = niente.
+cerr.space_before = Spazio prima: {0} non va bene, serve un numero intero di pixel da 0 a 520.
+cwarn.size_b10 = Il .bin pesa {0} KB, più del più grande quadrante ufficiale della Band 10 ({1} KB): non sappiamo se la Band 10 lo installa.
+cwarn.size_b11 = Il .bin pesa {0} KB, più del più grande quadrante ufficiale anche della Band 11 ({1} KB): non sappiamo se la band lo installa.

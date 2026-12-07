@@ -243,7 +243,17 @@ function drawElement(ctx, el, x, y, opts) {
       }
       if (el.min_data) {
         const ind = pic(el.indicator);
-        if (ind) ctx.drawImage(ind, Math.round(x + ex - ind.width / 2), Math.round(y + ey - ind.height / 2));
+        // Where the band puts the indicator (two wrist photos of Paper_pills, 04/12/2026):
+        // along the bar it is centred on the end of the fill; across the bar it is not centred,
+        // its edge goes to the edge of the bar (end of the fill minus half the bar width), as if
+        // it were as wide as the bar. Seen on a vertical bar; a horizontal one is assumed alike.
+        const hwi = (el.width || 0) / 2;
+        if (ind) {
+          const vertical = Math.abs(x2 - x1) <= Math.abs(y2 - y1);
+          const ix = vertical ? ex - hwi : ex - ind.width / 2;
+          const iy = vertical ? ey - ind.height / 2 : ey - hwi;
+          ctx.drawImage(ind, Math.round(x + ix), Math.round(y + iy));
+        }
       }
       const hw = (el.width || 0) / 2;
       const bx = Math.min(x1, x2) - hw, by = Math.min(y1, y2) - hw;
@@ -311,11 +321,27 @@ function childSize(el) {
   return [0, 0];
 }
 
+// the pieces of a row as the band sees them: a "space before" is a piece of its own
+// (an empty group n px long, as large as the row across it: see docs/bin-format.md),
+// so the gap of the row comes before and after it as for any piece
+function rowItems(el) {
+  const column = rowFlags(el.flags || 0).column;
+  const out = [];
+  for (const c of el.children || []) {
+    const n = Math.max(0, Math.round(c.space_before || 0));
+    if (n) out.push({space: column ? [el.w || 4, n] : [n, el.h || 4]});
+    out.push({child: c});
+  }
+  return out;
+}
+
+function itemSize(it) { return it.space || childSize(it.child); }
+
 function rowSize(el) {
   const f = rowFlags(el.flags || 0);
   let a = 0, b = 0;
-  (el.children || []).forEach((c, i) => {
-    const [w, h] = childSize(c);
+  rowItems(el).forEach((it, i) => {
+    const [w, h] = itemSize(it);
     if (f.column) { a += h + (i ? f.gap : 0); b = Math.max(b, w); }
     else { a += w + (i ? f.gap : 0); b = Math.max(b, h); }
   });
@@ -325,15 +351,17 @@ function rowSize(el) {
 
 function drawRow(ctx, el, x, y, opts) {
   const f = rowFlags(el.flags || 0);
-  const sizes = (el.children || []).map(childSize);
+  const items = rowItems(el);
+  const sizes = items.map(itemSize);
   let total = 0;
   sizes.forEach((s, i) => { total += (f.column ? s[1] : s[0]) + (i ? f.gap : 0); });
   const [W, H] = [el.w || 0, el.h || 0];
   let pos = 0;
   if (f.hcenter) pos = Math.round(((f.column ? H : W) - total) / 2);
   const mid = f.valign === 2 || f.content;          // centred across the row
-  (el.children || []).forEach((c, i) => {
+  items.forEach((it, i) => {
     const [w, h] = sizes[i];
+    const c = it.child;
     let cx, cy;
     if (f.column) {
       cy = y + pos; cx = x + (mid ? Math.round((W - w) / 2) : 0);
@@ -342,6 +370,7 @@ function drawRow(ctx, el, x, y, opts) {
       cx = x + pos; cy = y + (mid ? Math.round((H - h) / 2) : 0);
       pos += w + f.gap;
     }
+    if (!c) return;                                   // a space: nothing to draw
     if (c.type === 'number') drawElement(ctx, Object.assign({}, c, {align: 'left'}), cx, cy, opts);
     else drawElement(ctx, c, cx, cy, opts);
   });

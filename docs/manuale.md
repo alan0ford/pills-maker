@@ -10,7 +10,7 @@ compila nel file `.bin` che la band installa. Versione beta: leggi prima le
 
 - Serve **Python 3.7 o più recente** (su Windows, all'installazione spunta
   *Add python.exe to PATH*). Nient'altro.
-- Doppio clic su `Pills_Maker.bat` (Linux/macOS: `./pills_maker.sh`). Si apre
+- Doppio clic su `Pills_Maker.bat` (Linux/macOS: `sh pills_maker.sh`). Si apre
   una finestra del server e l'editor nel browser (http://127.0.0.1:8770/).
 - Per chiudere: chiudi la finestra del server. Più schede = più quadranti
   aperti insieme.
@@ -45,7 +45,7 @@ con le estremità arrotondate.
 
 - **In alto**: Apri, Nuovo, File .bin…, Salva, Compila, Cartella; annulla e
   ripeti; le facce (stili e AOD); zoom, reticolo, bordi schermo, guide, ora
-  vera.
+  vera; all'estremità destra **?** apre questo manuale (anche senza rete).
 - **A sinistra**: *Elementi* (in cima all'elenco = disegnato sopra) e
   *Immagini* del progetto. Trascina un PNG dal disco sulle Immagini per
   aggiungerlo, un'immagine o una lista sul quadrante per creare un elemento.
@@ -71,7 +71,7 @@ con le estremità arrotondate.
 | Arco, Barra | riempimento col dato | min/max ≤ 255, oppure *Estremi dai dati* (serve l'indicatore); il fondo va **prima** dell'arco |
 | Animazione | una lista in sequenza | ms per fotogramma, ripetizioni (0 = sempre) |
 | Zona di tocco | apre un'app | non nell'AOD, non nelle complicazioni |
-| Riga | mette in fila cifre e immagini (data, temperatura…) | app al tocco solo `0x5…` |
+| Riga | mette in fila cifre e immagini (data, temperatura…) | app al tocco solo `0x5…`; *Spazio prima* su un pezzo: px vuoti prima di lui |
 | Complicazione | riquadro che l'utente sceglie dall'ingranaggio | vedi sotto |
 | Grafico passi/cardio | istogramma disegnato dalla band | uno per faccia |
 
@@ -106,8 +106,12 @@ nei quadranti Xiaomi; *non provato*. Le app al tocco sono in
   vuoto, cifre insufficienti, riempimenti coperti…
 - **Compila** salva e scrive `NomeProgetto.bin` accanto alla cartella. Gli
   errori dicono dove sono (faccia › elemento › pezzo) e cosa fare.
-- Pills Maker **non installa** il .bin: usa un'app per quadranti
-  personalizzati (es. Notify) e prova sul polso.
+- **Peso**: se il .bin pesa più del più grande quadrante ufficiale (Band 10:
+  4008 KB; Band 11: 6864 KB), Compila lo segnala: oltre non sappiamo se la
+  band lo installa.
+- Pills Maker **non installa** il .bin: per mandarlo alla band usa
+  [PillsTransfer](https://github.com/alan0ford/PillsTransfer) e prova sul
+  polso.
 - Dai a ogni quadrante un **Id** diverso (pannello del quadrante): sembra che
   la band distingua i quadranti dall'Id.
 

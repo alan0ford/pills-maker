@@ -6,18 +6,20 @@ the band installs.
 
 *Italiano più sotto.*
 
-> **Beta (1.0.0-beta.1).** Watchfaces made with it (format `0x0800`) are
+> **Beta (1.0.0-beta.2).** Watchfaces made with it (format `0x0800`) are
 > tested on the Band 10 and 11. Read the [disclaimer](#disclaimer) before
 > installing anything on your band.
 
 ## Starting
 
 You need Python 3.7 or later, nothing else. Double-click `Pills_Maker.bat`
-(Windows) or run `./pills_maker.sh`: a small local server starts and the
-editor opens in the browser. Close the server window to stop it.
+(Windows) or run `sh pills_maker.sh` (Linux, macOS): a small local server
+starts and the editor opens in the browser. Close the server window to stop
+it.
 
 - **Manual**: [docs/manual.md](docs/manual.md) (italiano:
-  [docs/manuale.md](docs/manuale.md))
+  [docs/manuale.md](docs/manuale.md)), also from the **?** button of the
+  editor
 - **Example**: `examples/sample_pills`, a complete watchface to open and study
 - **Changes**: [CHANGELOG.md](CHANGELOG.md)
 
@@ -28,6 +30,9 @@ editor opens in the browser. Close the server window to stop it.
 - compiles a project into a `.bin`;
 - tells what any watchface `.bin` contains and extracts its pictures;
 - compares two `.bin` files.
+
+Pills Maker does not install the `.bin` on the band: for that there is
+[PillsTransfer](https://github.com/alan0ford/PillsTransfer), an Android app.
 
 Pills Maker does not turn a `.bin` back into a project: it is meant for
 making your own watchfaces. Please respect the work of other authors.
@@ -84,11 +89,14 @@ costruisce il quadrante nell'editor e lo si compila nel `.bin` che la band
 installa. **Versione beta.**
 
 - Serve solo Python 3.7 o più recente; si avvia con un doppio clic su
-  `Pills_Maker.bat`.
-- Manuale: [docs/manuale.md](docs/manuale.md). Esempio:
+  `Pills_Maker.bat` (Linux, macOS: `sh pills_maker.sh`).
+- Manuale: [docs/manuale.md](docs/manuale.md), anche dal pulsante **?**
+  dell'editor. Esempio:
   `examples/sample_pills`. Novità: [CHANGELOG.md](CHANGELOG.md).
 - Un progetto è una cartella con `project.json` e i PNG; una lista di
   immagini è una sottocartella.
+- Per installare il `.bin` sulla band c'è
+  [PillsTransfer](https://github.com/alan0ford/PillsTransfer), un'app Android.
 - Di un `.bin` qualsiasi Pills Maker dice cosa contiene e ne estrae le
   immagini, ma non lo ritrasforma in un progetto: serve per fare quadranti
   propri, nel rispetto del lavoro degli altri autori.

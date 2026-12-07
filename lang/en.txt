@@ -382,3 +382,11 @@ chk.rowname40 = {0}: the name of the row "{1}" is longer than 40 bytes
 chk.rowtwice = Two rows with the same name "{0}"
 chk.noid = Empty id: the compiler accepts it, but the app may not tell the watchface apart
 chk.slotoverlap = The zones of the complications {0} and {1} overlap: a touch may end up in the wrong one
+
+# 1.0.0-beta.2 (7/12/2026)
+tb.help = Manual (opens in a new tab)
+f.space_before = Space before
+row.space.note = Space before: empty px before this piece, on top of the gap between the pieces of the row. 0 = none.
+cerr.space_before = Space before: {0} is not valid, it must be a whole number of pixels from 0 to 520.
+cwarn.size_b10 = The .bin weighs {0} KB, more than the largest official Band 10 watchface ({1} KB): it is not known whether the Band 10 installs it.
+cwarn.size_b11 = The .bin weighs {0} KB, more than the largest official watchface of the Band 11 too ({1} KB): it is not known whether the band installs it.

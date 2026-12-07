@@ -10,7 +10,7 @@ the [disclaimer](#disclaimer) first.
 
 - You need **Python 3.7 or later** (on Windows, tick *Add python.exe to PATH*
   when installing). Nothing else.
-- Double-click `Pills_Maker.bat` (Linux/macOS: `./pills_maker.sh`). A server
+- Double-click `Pills_Maker.bat` (Linux/macOS: `sh pills_maker.sh`). A server
   window opens, and the editor in your browser (http://127.0.0.1:8770/).
 - To quit, close the server window. More tabs = more watchfaces open at once.
 - Language: menu at the bottom right.
@@ -43,7 +43,8 @@ rounded ends.
 ## 3. The editor
 
 - **Top**: Open, New, .bin file…, Save, Compile, Folder; undo and redo; the
-  faces (styles and AOD); zoom, grid, screen edges, guides, real time.
+  faces (styles and AOD); zoom, grid, screen edges, guides, real time; at the
+  right end **?** opens this manual (also offline).
 - **Left**: *Elements* (top of the list = drawn on top) and the project's
   *Pictures*. Drop a PNG from the disk on Pictures to add it, a picture or a
   list on the face to make an element.
@@ -68,7 +69,7 @@ rounded ends.
 | Arc, Bar | fill with the data | min/max ≤ 255, or *Ends from data* (needs the indicator); the background goes **before** the arc |
 | Animation | a list in sequence | ms per frame, repetitions (0 = forever) |
 | Touch area | opens an app | not in the AOD, not in complications |
-| Row | lines up numbers and pictures (date, temperature…) | touch app `0x5…` only |
+| Row | lines up numbers and pictures (date, temperature…) | touch app `0x5…` only; *Space before* on a piece: empty px before it |
 | Complication | a box the user picks from the gear menu | see below |
 | Steps/heart graph | histogram drawn by the band | one per face |
 
@@ -103,8 +104,12 @@ the same status.
   digits, covered fills…
 - **Compile** saves and writes `ProjectName.bin` next to the folder. Errors
   say where they are (face › element › piece) and what to do.
-- Pills Maker does **not install** the .bin: use an app for custom
-  watchfaces (e.g. Notify) and try it on the wrist.
+- **Size**: if the .bin is larger than the largest official watchface (Band
+  10: 4008 KB; Band 11: 6864 KB), Compile says so: beyond that it is not known
+  whether the band installs it.
+- Pills Maker does **not install** the .bin: to send it to the band use
+  [PillsTransfer](https://github.com/alan0ford/PillsTransfer) and try it on
+  the wrist.
 - Give every watchface its own **Id** (watchface panel): the band seems to
   tell watchfaces apart by it.
 

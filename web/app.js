@@ -423,11 +423,12 @@ function numInput(obj, key, opts) {
   opts = opts || {};
   const get = () => opts.idx !== undefined ? (obj[key] || [0, 0])[opts.idx] : obj[key];
   const inp = h('input', {type: 'number', step: opts.step && opts.step < 1 ? 'any' : 1, value: get() ?? '',
-                          max: key === 'turn_value' ? 255 : undefined, min: key === 'turn_value' ? 1 : undefined});
+                          max: key === 'turn_value' ? 255 : undefined, min: opts.min ?? (key === 'turn_value' ? 1 : undefined)});
   inp.addEventListener('input', () => {
     if (inp.value === '') return;
     const v = opts.step && opts.step < 1 ? parseFloat(inp.value) : parseInt(inp.value, 10);
     if (isNaN(v)) return;
+    if (opts.min !== undefined && v < opts.min) return;
     change(() => {
       if (opts.idx !== undefined) { obj[key] = (obj[key] || [0, 0]).slice(); obj[key][opts.idx] = v; }
       else obj[key] = v;
@@ -620,6 +621,12 @@ function gaugeInputs(el) {
 function elementForm(el, isChild) {
   const out = [];
   const ty = TYPES[el.type] || {fields: []};
+  if (isChild) {
+    // empty px before this piece of the row (written as the official files do: a group of its own)
+    const sp = numInput(el, 'space_before', {min: 0});
+    sp.addEventListener('change', () => refreshProps());   // the list of the row shows it (↦ n)
+    out.push(fieldRow(t('f.space_before'), sp), h('div', {class: 'nota'}, t('row.space.note')));
+  }
   if (!isChild && el.x !== undefined && el.type !== 'hand') {
     out.push(fieldRow(t('f.pos'), numInput(el, 'x'), numInput(el, 'y')));
   }
@@ -897,6 +904,7 @@ function leaveRow(row, i) {
   change(() => {
     const c = row.children.splice(i, 1)[0];
     c.x = row.x || 0; c.y = row.y || 0;
+    delete c.space_before;
     const at = list.indexOf(row) + 1;
     list.splice(at, 0, c);
     S.sel = [at]; S.sub = [];
@@ -933,7 +941,7 @@ function rowForm(el) {
   el.children.forEach((c, i) => {
     const on = S.sub[0] === i;
     lst.append(h('div', {class: 'el' + (on ? ' sel' : ''), onclick: () => { S.sub = on ? [] : [i]; refreshProps(); }},
-      h('span', {class: 't'}, typeName(c.type)), h('span', {class: 'n'}, describe(c)),
+      h('span', {class: 't'}, typeName(c.type)), h('span', {class: 'n'}, (c.space_before > 0 ? '↦' + c.space_before + ' · ' : '') + describe(c)),
       h('button', {title: t('el.up'), onclick: e => { e.stopPropagation(); if (i) change(() => { [el.children[i - 1], el.children[i]] = [el.children[i], el.children[i - 1]]; S.sub = [i - 1]; }, true); }}, '▲'),
       h('button', {title: t('row.leave'), onclick: e => { e.stopPropagation(); leaveRow(el, i); }}, '⇱'),
       h('button', {title: t('el.del'), onclick: e => { e.stopPropagation(); change(() => { el.children.splice(i, 1); S.sub = []; }, true); }}, '✕')));
@@ -1780,6 +1788,8 @@ async function main() {
   $('#bSave').onclick = save;
   $('#bCompile').onclick = compile;
   $('#bFolder').onclick = () => S.path && api('/api/show', {path: S.path}).catch(fail);
+  // the manual, from the disk (works offline): Italian for the Italian interface, else English
+  $('#bHelp').onclick = () => window.open('/manual/' + (I18N.code === 'it' ? 'manuale.md' : 'manual.md'), 'pills-manual');
   $('#bUndo').onclick = () => restore(S.undo, S.redo);
   $('#bRedo').onclick = () => restore(S.redo, S.undo);
   $('#bAdd').onclick = addMenu;
