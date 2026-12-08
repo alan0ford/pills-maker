@@ -6,7 +6,7 @@ the band installs.
 
 *Italiano più sotto.*
 
-> **Beta (1.0.0-beta.4).** Watchfaces made with it (format `0x0800`) are
+> **Beta (1.0.0-beta.5).** Watchfaces made with it (format `0x0800`) are
 > tested on the Band 10 and 11. Read the [disclaimer](#disclaimer) before
 > installing anything on your band.
 
@@ -27,6 +27,9 @@ it.
 
 - a graphic editor: a **project** is a folder with `project.json` and the
   PNG pictures (a list of pictures, such as the digits 0-9, is a sub-folder);
+- makes the pictures of digits and words from a font file (TTF/OTF), all
+  of one size and on one baseline, with a guide to the sizes that work on
+  the band;
 - compiles a project into a `.bin`;
 - tells what any watchface `.bin` contains and extracts its pictures;
 - compares two `.bin` files.
@@ -95,6 +98,9 @@ installa. **Versione beta.**
   `examples/sample_pills`. Novità: [CHANGELOG.md](CHANGELOG.md).
 - Un progetto è una cartella con `project.json` e i PNG; una lista di
   immagini è una sottocartella.
+- Crea le immagini di cifre e scritte da un file di carattere (TTF/OTF),
+  tutte della stessa misura e sulla stessa linea di base, con una guida alle
+  misure adatte alla band (pulsante **Aa**).
 - Per installare il `.bin` sulla band c'è
   [PillsTransfer](https://github.com/alan0ford/PillsTransfer), un'app Android.
 - Di un `.bin` qualsiasi Pills Maker dice cosa contiene e ne estrae le

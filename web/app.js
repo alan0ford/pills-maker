@@ -1803,6 +1803,9 @@ async function main() {
   $('#bImport').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
   $('#bMakeList').onclick = makeList;
+  // "Digits from a font", in a tab of its own, on this project (web/font.html)
+  $('#bFont').onclick = () => window.open('/web/font.html' + (S.path ? '?p=' + encodeURIComponent(S.path) : ''),
+                                          'pills-font');
   $('#bImgFolder').onclick = () => S.path && api('/api/show', {path: S.path + '/images'}).catch(fail);
   $('#bRefresh').onclick = reloadRes;
   $('#search').oninput = refreshRes;
@@ -1848,6 +1851,14 @@ async function main() {
     else if (e.key === 'ArrowDown') { e.preventDefault(); nudge(0, 1, e); }
   });
   window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  // pictures written into this project by "Digits from a font": read them again
+  try {
+    S.channel = new BroadcastChannel('pills-maker');
+    S.channel.onmessage = e => {
+      const m = e.data || {};
+      if (m.type === 'images' && S.path && m.path === S.path) reloadRes();
+    };
+  } catch (e) { /* a browser without BroadcastChannel: the ↻ button does it */ }
   refreshAll();
   log(t('log.ready', S.version));
   requestAnimationFrame(tick);

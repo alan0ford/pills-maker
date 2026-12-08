@@ -4,7 +4,8 @@ The page (web/index.html) does all the graphic work in the browser; this
 server reads and writes the project folders, serves their pictures,
 compiles, tells what a .bin contains and extracts its pictures (a .bin is
 never turned into a project), and opens the system's file dialogs (a
-browser cannot).
+browser cannot). For "Digits from a font" (web/font.html) it reads the font
+file and writes the pictures that the page draws.
 
 It listens on 127.0.0.1 only, and accepts commands only from its own page
 (custom header X-Pills, which a page from another site cannot send without
@@ -37,6 +38,8 @@ DOCS = os.path.join(ROOT, "docs")
 CONFIG = os.path.join(os.path.expanduser("~"), ".pills-maker.json")
 CLIP = os.path.join(os.path.expanduser("~"), ".pills-maker-clipboard.json")
 PICTURE_KEYS = ("image", "image2", "unit", "texture", "background", "indicator", "images", "frames")
+FONT_EXT = (".ttf", ".otf")         # "Digits from a font": the font files it reads
+FONT_MAX = 40 * 1024 * 1024
 PORT = 8770
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".png": "image/png", ".json": "application/json",
@@ -63,6 +66,17 @@ def remember(path):
     cfg = load_config()
     rec = [p for p in cfg.get("recent", []) if p != path and os.path.isdir(p)]
     cfg["recent"] = [path] + rec[:11]
+    save_config(cfg)
+
+
+def recent_fonts():
+    return [p for p in load_config().get("fonts", []) if os.path.isfile(p)]
+
+
+def remember_font(path):
+    cfg = load_config()
+    rec = [p for p in cfg.get("fonts", []) if p != path and os.path.isfile(p)]
+    cfg["fonts"] = [path] + rec[:9]
     save_config(cfg)
 
 
@@ -145,6 +159,57 @@ def write_png(folder, rel, b64):
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "wb") as f:
         f.write(base64.b64decode(b64))
+
+
+def read_font(path):
+    """The bytes of a font file for "Digits from a font" (the page draws with
+    it; nothing of the font goes into the project but the pictures)."""
+    path = os.path.abspath(path)
+    if os.path.splitext(path)[1].lower() not in FONT_EXT:
+        raise ValueError(tr("srv.fontext"))
+    if not os.path.isfile(path):
+        raise ValueError(tr("srv.notfound", path))
+    if os.path.getsize(path) > FONT_MAX:
+        raise ValueError(tr("srv.fontbig", FONT_MAX // (1024 * 1024)))
+    with open(path, "rb") as f:
+        data = f.read()
+    remember_font(path)
+    return {"path": path, "name": os.path.basename(path), "b64": base64.b64encode(data).decode("ascii"),
+            "fonts": recent_fonts()}
+
+
+def font_images(folder, files, lists, replace=False):
+    """Writes the pictures made by "Digits from a font".
+
+    files: {"images/...png": base64}; lists: the list folders among them
+    ("images/name/"). Without replace, if one of them is already there
+    nothing is written and the answer is {"conflicts": [...]}; with replace,
+    the PNG files of those list folders are deleted first (a list must not
+    keep old pictures), and the single pictures are overwritten."""
+    folder = os.path.abspath(folder)
+    if not os.path.isfile(os.path.join(folder, project.PROJECT_FILE)):
+        raise ValueError(tr("srv.noproject", project.PROJECT_FILE, folder))
+    if not files:
+        raise ValueError(tr("srv.nopictures"))
+    lists = ["%s/" % rel.rstrip("/") for rel in (lists or [])]
+    for rel in list(files) + lists:
+        if not rel.startswith("images/") or ".." in rel.split("/"):
+            raise ValueError(tr("srv.outside", rel))
+        safe_rel(folder, rel)
+    conflicts = [rel for rel in lists if os.path.isdir(safe_rel(folder, rel))]
+    conflicts += [rel for rel in files if not any(rel.startswith(d) for d in lists)
+                  and os.path.exists(safe_rel(folder, rel))]
+    if conflicts and not replace:
+        return {"conflicts": conflicts}
+    for rel in lists:
+        d = safe_rel(folder, rel)
+        if os.path.isdir(d):
+            for n in os.listdir(d):
+                if n.lower().endswith(".png") and os.path.isfile(os.path.join(d, n)):
+                    os.remove(os.path.join(d, n))
+    for rel, b64 in files.items():
+        write_png(folder, rel, b64)
+    return {"written": len(files), "resources": resources(folder)}
 
 
 def make_list(folder, name, frames):
@@ -419,7 +484,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/state":
             cfg = load_config()
             return {"version": __version__, "recent": [p for p in cfg.get("recent", []) if os.path.isdir(p)],
-                    "languages": available(), "lang": cfg.get("lang"), "settings": cfg.get("settings", {})}
+                    "languages": available(), "lang": cfg.get("lang"), "settings": cfg.get("settings", {}),
+                    "fonts": recent_fonts()}
         if path == "/api/settings":
             cfg = load_config()
             if "lang" in r:
@@ -444,6 +510,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/make-list":
             rel = make_list(r["path"], r["name"], r["frames"])
             return {"list": rel, "resources": resources(r["path"])}
+        if path == "/api/font":
+            return read_font(r["path"])
+        if path == "/api/font-images":
+            return font_images(r["path"], r["files"], r.get("lists"), bool(r.get("replace")))
         if path == "/api/clip-copy":
             clip_copy(r["path"], r["elements"])
             return {"ok": True}

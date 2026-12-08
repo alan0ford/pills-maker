@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.0-beta.5 — 08/12/2026
+- **Digits from a font** (the **Aa** button of the Pictures, in a tab of its
+  own): from a TTF or OTF file it makes the digits list (0-9, minus, decimal
+  comma or point), single words (units, the colon…) and a list of words (the
+  days of the week…), all of one height and on one baseline, into `images/`
+  of the project; the editor reads them at once. Height of the digits in px,
+  colour, outline, glow, spacing, weight and width of variable fonts; the
+  licence written in the font file is shown.
+- A guide to the sizes: comparison with the digits of the 37 official
+  watchfaces, whether the time fits on one or two lines and how tall the
+  digits can be, the sample in the pill (out of the screen in red), thin
+  strokes, contrast on black, pictures over 256 colours, missing characters.
+- The pill at real size, after a calibration of the screen with a ruler.
+
 ## 1.0.0-beta.4 — 07/12/2026
 - Rows: the digits of a row are always written aligned left, as in the
   official files and as the editor draws them. Aligned right, the band drew

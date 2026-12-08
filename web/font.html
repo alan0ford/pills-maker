@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pills Maker</title>
+<link rel="stylesheet" href="/web/style.css">
+<link rel="icon" href="/web/favicon.png">
+</head>
+<body class="fd">
+<!-- "Digits from a font": opened from the Aa button of the editor (web/font.js) -->
+<div id="app">
+<header>
+  <b data-t="fd.title"></b>
+  <span class="sep"></span>
+  <span id="fdProj" class="dim"></span>
+  <span style="flex:1"></span>
+  <button id="fdCreate" class="primary" data-t="fd.create"></button>
+  <button id="fdHelp" data-tt="fd.help">?</button>
+</header>
+<main>
+  <div class="col">
+    <div class="scroll" id="fdLeft">
+      <div class="group" data-t="fd.font"></div>
+      <div class="btnrow">
+        <button id="fdChoose" data-t="fd.choose"></button>
+        <select id="fdRecent" style="flex:1;min-width:0"></select>
+      </div>
+      <div class="nota" data-t="fd.drop"></div>
+      <div id="fdFontInfo"></div>
+      <div id="fdAxes"></div>
+
+      <div class="group" data-t="fd.look"></div>
+      <div class="row" data-tt="fd.height.tip"><label data-t="fd.height"></label>
+        <div class="pair"><input type="number" id="fdHeight" min="6" max="300" step="1"> <span class="dim">px</span></div></div>
+      <div class="nota fdsub" id="fdSize"></div>
+      <div class="row"><label data-t="fd.color"></label>
+        <div class="pair"><input type="color" id="fdColor"> <label class="dim"><input type="checkbox" id="fdFill"> <span data-t="fd.fill"></span></label></div></div>
+      <div class="row" data-tt="fd.outline.tip"><label data-t="fd.outline"></label>
+        <div class="pair"><input type="number" id="fdOutline" min="0" max="12" step="0.5"> <span class="dim">px</span> <input type="color" id="fdOutlineColor"></div></div>
+      <div class="row" data-tt="fd.glow.tip"><label data-t="fd.glow"></label>
+        <div class="pair"><input type="number" id="fdGlow" min="0" max="30" step="0.5"> <span class="dim">px</span> <input type="color" id="fdGlowColor"> <input type="number" id="fdGlowPct" min="0" max="300" step="10"> <span class="dim">%</span></div></div>
+      <div class="row" data-tt="fd.spacing.tip"><label data-t="fd.spacing"></label>
+        <div class="pair"><input type="number" id="fdSpacing" min="-30" max="60" step="1"> <span class="dim">px</span></div></div>
+      <div class="row"><label data-t="fd.decimal"></label>
+        <select id="fdDecimal"><option value="," data-t="fd.decimal.comma"></option><option value="." data-t="fd.decimal.point"></option></select></div>
+
+      <div class="group" data-t="fd.make"></div>
+      <div class="row" data-tt="fd.name.tip"><label data-t="fd.name"></label><input type="text" id="fdName"></div>
+      <div class="row"><label data-t="fd.digits"></label>
+        <select id="fdCount"><option value="12" data-t="fd.count.12"></option><option value="11" data-t="fd.count.11"></option>
+          <option value="10" data-t="fd.count.10"></option><option value="0" data-t="fd.count.0"></option></select></div>
+      <div class="row" data-tt="fd.words.tip"><label data-t="fd.words"></label><input type="text" id="fdWords" data-tp="fd.words.ph"></div>
+      <div class="row" data-tt="fd.list.tip"><label data-t="fd.list"></label><input type="text" id="fdListWords" data-tp="fd.list.ph"></div>
+      <div class="row"><label data-t="fd.listname"></label>
+        <div class="pair"><input type="text" id="fdListName" data-tp="fd.listname.ph"> <button id="fdWeekdays" data-t="fd.weekdays" data-tt="fd.weekdays.tip"></button></div></div>
+      <div class="row"><label data-t="fd.listalign"></label>
+        <select id="fdListAlign"><option value="left" data-t="fd.align.left"></option><option value="center" data-t="fd.align.center"></option>
+          <option value="right" data-t="fd.align.right"></option></select></div>
+      <div class="row" data-tt="fd.wordsize.tip"><label data-t="fd.wordsize"></label>
+        <div class="pair"><input type="number" id="fdWordsPct" min="20" max="200" step="5"> <span class="dim">%</span></div></div>
+      <div class="nota" data-t="fd.make.note"></div>
+    </div>
+  </div>
+  <div id="fdCenter">
+    <div class="fdpill">
+      <div class="fdbar">
+        <label class="dim" data-tt="fd.sample.tip"><span data-t="fd.sample"></span> <input type="text" id="fdSample" style="width:110px"></label>
+        <label class="dim"><span data-t="fd.zoom"></span> <select id="fdZoom"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="real" data-t="fd.zoom.real"></option></select></label>
+        <button id="fdCalib" data-t="fd.calib"></button>
+      </div>
+      <div class="fdbar">
+        <label class="dim" data-tt="fd.pos.tip"><span data-t="fd.pos"></span> <input type="range" id="fdPos" min="0" max="520" step="1" style="width:150px"></label>
+        <span id="fdPosVal" class="dim"></span>
+      </div>
+      <div class="fdcanvas"><canvas id="fdPill" width="212" height="520"></canvas></div>
+      <div id="fdRealNote" class="nota"></div>
+    </div>
+    <div class="fdtiles">
+      <div class="fdbar"><b data-t="fd.pictures"></b> <span style="flex:1"></span>
+        <label class="dim"><input type="checkbox" id="fdGuides"> <span data-t="fd.guides"></span></label></div>
+      <div id="fdTiles"></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="scroll" id="fdRight">
+      <div class="group" data-t="fd.guide"></div>
+      <div class="fdfield"><label data-t="fd.use"></label>
+        <select id="fdUse"><option value="hm1" data-t="fd.use.hm1"></option><option value="hm2" data-t="fd.use.hm2"></option>
+          <option value="data" data-t="fd.use.data"></option><option value="dist" data-t="fd.use.dist"></option>
+          <option value="words" data-t="fd.use.words"></option></select></div>
+      <div id="fdNotes"></div>
+      <div class="nota" data-t="fd.guide.intro"></div>
+    </div>
+  </div>
+</main>
+<footer id="foot"><div class="bar"><span id="fdStatus"></span></div></footer>
+</div>
+<div id="veil"><div class="dialog" id="dialog"></div></div>
+<div id="toast"></div>
+<input type="file" id="fdFile" accept=".ttf,.otf" style="display:none">
+<script src="/web/i18n.js"></script>
+<script src="/web/font.js"></script>
+</body>
+</html>

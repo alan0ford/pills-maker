@@ -49,6 +49,8 @@ con le estremità arrotondate.
 - **A sinistra**: *Elementi* (in cima all'elenco = disegnato sopra) e
   *Immagini* del progetto. Trascina un PNG dal disco sulle Immagini per
   aggiungerlo, un'immagine o una lista sul quadrante per creare un elemento.
+  **Aa** crea cifre e scritte da un file di carattere
+  ([§10](#10-cifre-da-un-carattere)).
 - **Al centro**: il quadrante. Trascina gli elementi (calamite sui bordi;
   Alt = libero). Frecce: un passo; Shift 1 px; Ctrl 10 px.
 - **A destra**: le proprietà dell'elemento scelto; senza selezione, il
@@ -129,6 +131,50 @@ Riga di comando: `python -m pills info|extract|compile|compare` (`--lang it`).
 `examples/sample_pills`: un quadrante completo (cifre, meteo, data in riga,
 animazione, distanza con virgola, grafico, complicazione con lancette, zone
 di tocco, AOD). Aprilo e compilalo per vedere come è fatto.
+
+## 10. Cifre da un carattere
+
+Il pulsante **Aa** delle *Immagini* apre in una scheda a parte uno strumento
+che disegna le cifre con un file di carattere (TTF o OTF) e le salva in
+`images/` del progetto aperto; l'editor le mostra subito.
+
+- **Carattere**: *Scegli…* oppure trascina il file sulla pagina; *recenti…*
+  li ricorda. Lo strumento mostra la licenza scritta nel file: per un
+  quadrante da pubblicare usa caratteri con licenza libera (per esempio SIL
+  Open Font License, come quelli di Google Fonts). Nei caratteri variabili
+  si scelgono lo stile, il peso e la larghezza.
+- **Aspetto**: *Altezza cifre* in px sulla band (la cifra più alta, senza
+  contorno e alone; il corpo viene di conseguenza), colore (anche senza
+  riempimento, solo contorno), contorno, alone, spaziatura (0 = quella del
+  carattere; anche l'elemento Cifre ha la sua), separatore decimale.
+- **Cosa creare**:
+  - *Cifre*: la lista `images/<nome>/` con `0.png … 9.png`, `minus.png`,
+    `point.png` (10, 11 o 12 immagini);
+  - *Scritte singole*, separate da virgole (°, %, km, kcal, hPa, :…):
+    `images/<nome>_<scritta>.png`, ognuna larga quanto serve, con una
+    grandezza in % delle cifre;
+  - *Lista di scritte*, per esempio i giorni (*Giorni* la riempie partendo
+    dalla domenica, perché per la band 0 = domenica):
+    `images/<nome>_<lista>/00.png …`, tutte della stessa misura.
+
+  Tutto quello che crei insieme ha **la stessa altezza e la stessa linea di
+  base**: in una riga, o come unità di un elemento Cifre, i pezzi stanno
+  allineati. Se le immagini esistono già, *Crea le immagini* chiede se
+  sostituirle.
+- **Prova nella pillola**: un testo di prova fatto con le immagini create
+  (`|` va a capo), a 1×, 2×, 3× o a **grandezza reale**. Per la grandezza
+  reale serve una *Taratura…* (una volta per schermo): allunghi una barra
+  finché misura 5 cm sul righello. Lo schermo della band è circa
+  40,5 × 16,5 mm (1,72", 212×520): sul monitor il dettaglio è minore, la
+  grandezza è giusta.
+- **Guida alle misure**: scegli a cosa servono le cifre (ore e minuti su una
+  o due righe, dati, distanza, scritte). Le note confrontano le misure con le
+  cifre dei 37 quadranti ufficiali (ore e minuti mai sotto 23 px; per gli
+  altri dati la più piccola è di 10 px, di solito 20-26 px), dicono se le
+  cifre ci stanno in 212 px e fino a che altezza, se la prova esce dalla
+  pillola, e avvisano di tratti sottili, colori scuri sul nero (contrasto
+  WCAG), immagini con più di 256 colori (più pesanti nel .bin) e segni che
+  il carattere non ha.
 
 ## Avvertenze
 

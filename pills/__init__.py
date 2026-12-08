@@ -7,4 +7,4 @@ Everything here is written from our own documentation of the file format
 (docs/), obtained by examining watchface files and testing on the band.
 """
 
-__version__ = "1.0.0-beta.4"
+__version__ = "1.0.0-beta.5"

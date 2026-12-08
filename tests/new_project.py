@@ -1,9 +1,12 @@
 """A project written from scratch, with every kind of element, must compile,
 read back with the right blocks, and give back its pictures (extract).
-It needs no files: the pictures are made here.
+It needs no files: the pictures are made here. Also the writing of the
+pictures of "Digits from a font" (server side).
 
     python tests/new_project.py
 """
+import base64
+import json
 import os
 import shutil
 import sys
@@ -117,6 +120,51 @@ def must_fail(d, change, words):
     raise AssertionError("no error for %s" % words)
 
 
+def font_pictures(d):
+    """"Digits from a font": the server writes the pictures drawn by the page
+    (web/font.html) into images/, asks before replacing, and the list compiles."""
+    from pills import server
+    server.CONFIG = os.path.join(d, "config.json")      # not the configuration of the user
+
+    def b64(w, h):
+        return base64.b64encode(png.encode(square(w, h, (255, 255, 255, 255)))).decode()
+    files = dict(("images/f/%d.png" % k, b64(14, 20)) for k in range(10))
+    files["images/f/minus.png"] = b64(14, 20)
+    files["images/f/point.png"] = b64(14, 20)
+    files["images/f_km.png"] = b64(22, 20)
+    r = server.font_images(d, files, ["images/f/"])
+    assert r["written"] == 13 and any(x["path"] == "images/f/" for x in r["resources"]["lists"])
+    assert project.list_order(os.listdir(os.path.join(d, "images", "f"))) == \
+        ["%d.png" % k for k in range(10)] + ["minus.png", "point.png"]
+    # again: nothing written, the answer says what is already there
+    assert server.font_images(d, files, ["images/f/"]) == {"conflicts": ["images/f/", "images/f_km.png"]}
+    # replaced with 0-9 only: the old minus and point must not stay in the list
+    ten = dict((k, v) for k, v in files.items() if k.startswith("images/f/") and k[9:10].isdigit())
+    server.font_images(d, ten, ["images/f/"], replace=True)
+    assert sorted(os.listdir(os.path.join(d, "images", "f"))) == sorted("%d.png" % k for k in range(10))
+    proj = json.loads(json.dumps(PROJECT))
+    proj["faces"][0]["elements"][2]["images"] = "images/f/"          # the steps with these digits
+    project.compile_project(d, proj)
+    # only into images/ of the project
+    for bad in ({"project.json": b64(4, 4)}, {"images/../x.png": b64(4, 4)}, {"images/x.txt": b64(4, 4)}):
+        try:
+            server.font_images(d, bad, [])
+        except ValueError:
+            continue
+        raise AssertionError("written: %s" % list(bad))
+    # font files: .ttf and .otf only, remembered among the recent ones
+    font = os.path.join(d, "a.ttf")
+    with open(font, "wb") as f:
+        f.write(b"\0\1\0\0" + bytes(60))
+    r = server.read_font(font)
+    assert base64.b64decode(r["b64"])[:4] == b"\0\1\0\0" and r["fonts"] == [os.path.abspath(font)]
+    try:
+        server.read_font(os.path.join(d, "a.woff2"))
+        raise AssertionError("a .woff2 was read")
+    except ValueError:
+        pass
+
+
 def main():
     d = tempfile.mkdtemp()
     try:
@@ -187,6 +235,7 @@ def main():
                   ["16"])
         must_fail(d, lambda p, d: p["faces"][0]["elements"][12]["children"][1].update(space_before=-3),
                   ["-3"])
+        font_pictures(d)
         print("new project: ok (%d bytes)%s" % (len(data), "".join("\n  ! " + x for x in warn)))
     finally:
         shutil.rmtree(d, ignore_errors=True)

@@ -47,7 +47,8 @@ rounded ends.
   right end **?** opens this manual (also offline).
 - **Left**: *Elements* (top of the list = drawn on top) and the project's
   *Pictures*. Drop a PNG from the disk on Pictures to add it, a picture or a
-  list on the face to make an element.
+  list on the face to make an element. **Aa** makes digits and words from a
+  font file ([§10](#10-digits-from-a-font)).
 - **Centre**: the face. Drag elements (magnets on the edges; Alt = free).
   Arrows: one grid step; Shift 1 px; Ctrl 10 px.
 - **Right**: properties of the selected element; with nothing selected, the
@@ -127,6 +128,48 @@ Command line: `python -m pills info|extract|compile|compare` (`--lang it`).
 `examples/sample_pills`: a complete watchface (digits, weather, date row,
 animation, distance with decimal point, graph, complication with hands,
 touch areas, AOD). Open it and compile it to see how it is made.
+
+## 10. Digits from a font
+
+The **Aa** button of the *Pictures* opens, in a tab of its own, a tool that
+draws the digits with a font file (TTF or OTF) and saves them into `images/`
+of the open project; the editor shows them at once.
+
+- **Font**: *Choose…* or drag the file onto the page; *recent…* remembers
+  them. The tool shows the licence written in the file: for a watchface you
+  publish, use fonts with a free licence (for example the SIL Open Font
+  License, as those of Google Fonts). In variable fonts you choose the
+  style, the weight and the width.
+- **Look**: *Digit height* in px on the band (the tallest digit, without
+  outline and glow; the font size follows), colour (also without fill,
+  outline only), outline, glow, spacing (0 = that of the font; the Digits
+  element has its own too), decimal sign.
+- **What to make**:
+  - *Digits*: the list `images/<name>/` with `0.png … 9.png`, `minus.png`,
+    `point.png` (10, 11 or 12 pictures);
+  - *Single words*, separated by commas (°, %, km, kcal, hPa, :…):
+    `images/<name>_<word>.png`, each as wide as needed, with a size in % of
+    the digits;
+  - *List of words*, for example the days (*Days* fills it starting from
+    Sunday, because for the band 0 = Sunday): `images/<name>_<list>/00.png …`,
+    all of one size.
+
+  Everything made together has **one height and one baseline**: in a row, or
+  as the unit of a Digits element, the pieces line up. If the pictures are
+  already there, *Make the pictures* asks whether to replace them.
+- **Try in the pill**: a sample text made of the pictures (`|` starts a new
+  line), at 1×, 2×, 3× or at **real size**. The real size needs a
+  *Calibrate…* (once per screen): you stretch a bar until it is 5 cm on a
+  ruler. The screen of the band is about 40.5 × 16.5 mm (1.72", 212×520): on
+  a monitor the detail is lower, the size is right.
+- **Guide to the sizes**: choose what the digits are for (hours and minutes
+  on one or two lines, data, distance, words). The notes compare the sizes
+  with the digits of the 37 official watchfaces (hours and minutes never
+  below 23 px; for the other data the smallest is 10 px, usually 20-26 px),
+  tell whether the digits fit in 212 px and up to which height, whether the
+  sample goes out of the pill, and warn about thin strokes, dark colours on
+  black (WCAG contrast), pictures with more than 256 colours (heavier in the
+  .bin) and characters the font does not have.
 
 ## Disclaimer
 
