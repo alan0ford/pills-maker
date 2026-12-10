@@ -3,8 +3,8 @@
 *Italiano: [manuale.md](manuale.md)*
 
 Pills Maker makes watchfaces for the **Xiaomi Smart Band 10 and 11** and
-compiles them into the `.bin` file the band installs. This is a beta: read
-the [disclaimer](#disclaimer) first.
+compiles them into the `.bin` file the band installs. Read the
+[disclaimer](#disclaimer) first.
 
 ## 1. Starting
 
@@ -64,7 +64,7 @@ rounded ends.
 | Element | What it does | Good to know |
 |---|---|---|
 | Image | a still PNG | the *Opens* menu turns it into a touch area |
-| Number | a data value in digits | X,Y = alignment anchor; *Digits* must be enough for the data; angle with the mouse wheel; *0-9 from a prefix…*, *mirror copy*, *put in line* |
+| Number | a data value in digits | X,Y = alignment anchor; *Digits* must be enough for the data; angle with the mouse wheel; *0-9 from a prefix…*, *mirror copy*, *put in line*; with *Band font* the band writes it with its own font ([§11](#11-band-font)) |
 | Image list | one picture chosen by the value | *From value*: the value each picture starts at (*From file names*: `07.png` → 7) |
 | Hand | turns with the data | centre of rotation, scale start and end (value, angle; 0° = 12 o'clock, clockwise): the compiler turns the PNG; one turn is worth at most 255 |
 | Arc, Bar | fill with the data | min/max ≤ 255, or *Ends from data* (needs the indicator); the background goes **before** the arc |
@@ -171,9 +171,48 @@ of the open project; the editor shows them at once.
   black (WCAG contrast), pictures with more than 256 colours (heavier in the
   .bin) and characters the font does not have.
 
+## 11. Band font
+
+In the **Number** element the tick **Band font** makes the band write the
+number with the font of its own menus (MiSans): no pictures, and small but
+sharp text even where there is no room, for example along the curves of
+the pill.
+
+- **Font**: *misans* (letters, digits, symbols) or *misansf* (digits and
+  symbols only, thinner: instead of a letter the band draws an empty box).
+  Size 18 px as the official Band 10 faces (the line of text is 24 px
+  high): it does not change.
+- **Colour**, **Text before** and **Text after** (e.g. `%`, ` min`,
+  ` bpm`: spaces count too), **Leading zeros** with the *Digits* (e.g.
+  `07`).
+- **Straight**: X,Y is the start of the line of text, at its top (with
+  *centre*, its middle); the base of the digits is 18 px lower. In a row
+  the text is always straight and the row puts it in line.
+- **Along an arc**: the text follows a circle.
+  - *Centre of the circle* and *Radius*; *top curve* and *bottom curve* put
+    the centre on the centre of the curves of the pill (106, 106 and
+    106, 414); *From the edge* tells how many px there are between the edge
+    of the screen and the outside of the line of text.
+  - *Angle*: 0 = 12 o'clock, positive clockwise (3 o'clock = 90, 6 o'clock
+    = 180, 9 o'clock = 270 or −90); the text can be *centred on the angle*
+    or go *from the angle on*. *Span*: the stretch of arc it may use; it
+    only has to hold the text.
+  - *Reversed*: for the bottom curve; the text reads from outside and goes
+    anticlockwise, as in the official faces.
+  - X,Y is the top left corner of the square around the outer circle of the
+    text: inside a complication this is what must be right of and below the
+    corner. Dragging the text moves the circle.
+  - *Mirror copy*: the circle mirrored, the text at the opposite angle (for
+    example the battery on the right and the active minutes on the left).
+- **Preview**: with MiSans if it is installed on the computer (it is free,
+  from hyperos.mi.com/font), else with a similar font; the band draws the
+  real thing. The guides show the circle and the stretch of arc.
+- Tried on the wrist on the Band 10 (09/12/2026); not yet on the Band 11.
+  No data with decimals for now (distance, sleep duration).
+
 ## Disclaimer
 
-Pills Maker is a hobby project, **in beta**, not affiliated with or endorsed
+Pills Maker is a hobby project, not affiliated with or endorsed
 by Xiaomi. The file format was worked out by examining watchfaces and
 testing on the band: it may contain mistakes.
 

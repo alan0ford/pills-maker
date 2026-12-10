@@ -85,11 +85,26 @@ PROJECT = {"pills": 1, "id": "123456789", "name": "Test", "faces": [
              {"type": "number", "data": "month", "digits": 2, "zeros": True, "images": "images/digits/",
               "space_before": 6, "align": "right"}]},
         {"type": "slot", "x": 16, "y": 16, "slot": 0},
-        {"type": "system_widget", "x": 0, "y": 160, "hex": "00003000920c000000000000"}],
+        {"type": "system_widget", "x": 0, "y": 160, "hex": "00003000920c000000000000"},
+        # numbers in the band font (Text): centred straight, along the bottom curve, in a row
+        {"type": "number", "x": 106, "y": 470, "data": "battery", "digits": 3, "align": "center",
+         "band_font": {"font": "misans", "color": "#ffcc00", "after": "%"}},
+        {"type": "number", "x": 14, "y": 322, "data": "active_minutes", "digits": 3, "align": "center",
+         "images": "images/digits/", "band_font": {"after": " min",
+                                                    "arc": {"radius": 68, "angle": -140, "span": 180,
+                                                            "reversed": True}}},
+        {"type": "row", "x": 0, "y": 280, "name": "texts", "app": 0x5000, "w": 212, "h": 30,
+         "flags": 0x124, "children": [
+             {"type": "number", "data": "heart_rate", "digits": 3, "align": "center",
+              "band_font": {"font": "misansf", "before": "+"}}]}],
      "slots": [{"choices": [
          {"label": {"en": "Steps", "it": "Passi"}, "app": 4,
           "elements": [{"type": "number", "x": 20, "y": 20, "data": "steps", "digits": 5,
-                        "images": "images/digits/"}]},
+                        "images": "images/digits/"},
+                       {"type": "number", "x": 20, "y": 20, "data": "steps", "align": "center",
+                        "band_font": {"arc": {"radius": 40, "angle": 0, "span": 180}}},
+                       {"type": "number", "x": 60, "y": 90, "data": "steps", "align": "center",
+                        "band_font": {}}]},
          {"label": {"en": "Activity", "it": "Attività"}, "app": 0x1137, "touch": [120, 60],
           "elements": [{"type": "image", "x": 16, "y": 16, "image": "images/icon.png"},
                        {"type": "hand", "x": 60, "y": 20, "data": "steps_pct", "image": "images/hand.png",
@@ -97,6 +112,43 @@ PROJECT = {"pills": 1, "id": "123456789", "name": "Test", "faces": [
     {"aod": True, "elements": [
         {"type": "number", "x": 106, "y": 200, "data": "hour", "digits": 2,
          "align": "center", "zeros": True, "images": "images/digits/"}]}]}
+
+
+def band_font_blocks(f):
+    """The Text blocks of the numbers in the band font (layout: blocks.encode_text)."""
+    import struct
+    wid = dict((e.index, e.data) for e in f.sections[container.WIDGETS])
+    texts = [d for d in wid.values() if d[3] >> 4 == 0]
+
+    def fmt(d):
+        return d[48:48 + d[44]].decode("utf-8"), d[48 + d[44]:].hex()
+    by = dict((fmt(d), d) for d in texts)
+    # straight, centred on X 106: a box as wide as the screen allows (212), one line high (24)
+    d = by[("%d%%", "0841")]
+    assert d[8:11] == bytes((0x00, 0xcc, 0xff)) and d[12] == 18 and d[13] == 0x43 and d[16] == 0x09
+    assert struct.unpack_from("<I", d, 20)[0] == 212 << 8 | 24 << 18
+    els = [blocks.decode(0, e.data) for e in f.sections[container.ELEMENTS]]
+    idx = dict((v, k) for k, v in wid.items())
+    at = dict((e["index"], (e["x"], e["y"])) for e in els if e["type"] == 7)
+    assert at[idx[d]] == (0, 470)                                  # the left side of its box
+    # along the bottom curve, reversed, centred on -140: start -50, span -180
+    d = by[("%d min", "0829")]
+    assert d[16] == 0x49 and struct.unpack_from("<Ihh", d, 20) == (68, -500, -1800)
+    assert at[idx[d]] == (14, 322)
+    # in a row: aligned left (the row places it), automatic box, misansf
+    d = by[("+%d", "0822")]
+    assert d[16] == 0x08 and d[13] == 0x44 and d[20:24] == bytes.fromhex("00ffff0f")
+    # in a choice (corner 16, 16): the arc from its x, y, the centred text in a box that
+    # does not go left of the corner (2 × (60 - 16) = 88 wide, from x 16)
+    steps = [d for d in texts if fmt(d)[1] == "0821"]
+    arc = [d for d in steps if d[16] & 0x40][0]
+    flat = [d for d in steps if not d[16] & 0x40][0]
+    assert struct.unpack_from("<Ihh", arc, 20) == (40, -900, 1800)
+    assert struct.unpack_from("<I", flat, 20)[0] == 88 << 8 | 24 << 18
+    choice = [blocks.decode(9, e.data) for e in f.sections[container.T9]
+              if blocks.decode(9, e.data)["kind"] == "choice"][0]
+    pos = dict((it["index"], (it["x"], it["y"])) for it in choice["items"])
+    assert pos[idx[arc]] == (4, 4) and pos[idx[flat]] == (0, 74)
 
 
 def kinds(face, sec):
@@ -177,10 +229,13 @@ def main():
         c2 = container.read(data)
         assert c2.gear == 6 and c2.long_faces and len(c2.faces) == 2 and c2.faces[1].aod == 1
         f = c2.faces[0]
-        assert len(f.sections[container.ELEMENTS]) == 15
-        # the digits inside the row and inside the choice are widgets too
-        assert kinds(f, container.WIDGETS) == {"digits": 6, "imagelist": 1, "hand": 2, "arc": 2, "bar": 1}
-        assert kinds(f, container.T9) == {"jump": 1, "row": 1, "choice": 2}
+        assert len(f.sections[container.ELEMENTS]) == 18
+        # the digits inside the row and inside the choice are widgets too; the Text
+        # blocks of the band font stay "raw" for blocks.decode
+        assert kinds(f, container.WIDGETS) == {"digits": 6, "imagelist": 1, "hand": 2, "arc": 2, "bar": 1,
+                                               "raw": 5}
+        assert kinds(f, container.T9) == {"jump": 1, "row": 2, "choice": 2}
+        band_font_blocks(f)
         assert kinds(f, container.GROUPS) == {"choices": 1, "system_widget": 1}
         assert len(f.sections[container.ANIMS]) == 1 and len(f.sections[container.LABELS]) == 2
         w = [blocks.decode(7, e.data) for e in f.sections[container.WIDGETS]]
@@ -235,6 +290,12 @@ def main():
                   ["16"])
         must_fail(d, lambda p, d: p["faces"][0]["elements"][12]["children"][1].update(space_before=-3),
                   ["-3"])
+        # band font: no data with decimals yet, no arc in a row, a centred text needs room
+        must_fail(d, lambda p, d: p["faces"][0]["elements"][15].update(data="distance"), ["distance"])
+        must_fail(d, lambda p, d: p["faces"][0]["elements"][17]["children"][0]["band_font"].update(
+            arc={"radius": 50}), ["row"])
+        must_fail(d, lambda p, d: p["faces"][0]["elements"][15].update(x=0), ["X 0"])
+        must_fail(d, lambda p, d: p["faces"][0]["elements"][16]["band_font"]["arc"].update(span=400), ["400"])
         font_pictures(d)
         print("new project: ok (%d bytes)%s" % (len(data), "".join("\n  ! " + x for x in warn)))
     finally:

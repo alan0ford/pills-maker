@@ -22,6 +22,8 @@ project.json, version 1 (all coordinates absolute, in pixels):
 
 Element types: image, animation, number, image_list, hand, arc, bar, jump,
 row, slot (placeholder of a complication: "slot": n), system_widget.
+A number with "band_font" is written by the band with its own font instead
+of pictures (see BAND_FONT_SIZE below).
 A picture is "images/name.png"; a list of pictures is a folder
 "images/name/": its pictures in the order of their names, upper and lower
 case alike and numbers by their value (2 before 10): see list_order().
@@ -37,6 +39,7 @@ import os
 import re
 import struct
 import traceback
+import unicodedata
 import zlib
 
 from . import blocks, container, images, png
@@ -48,6 +51,53 @@ ALIGN_NAMES = {0: "right", 1: "left", 2: "center"}
 ALIGN_CODES = dict((v, k) for k, v in ALIGN_NAMES.items())
 _DIGIT_RUN = re.compile(r"([0-9]+)")
 MAX_FRAMES = 255            # the number of pictures of a list is one byte
+SCREEN_W = 212
+
+# Numbers in the band's own font (MiSans): "band_font" in a number element,
+#   {"font": "misans" | "misansf", "color": "#rrggbb", "before": "", "after": "%",
+#    "size": 18 (not in the editor), "arc": {"radius", "angle", "span", "reversed"}}
+# The band writes the number: no pictures. Verified on the wrist on 09/12/2026
+# (Band 10, tests TXT1-TXT5); the layout of the block is in blocks.encode_text.
+# Size 18 as the official Band 10 faces: the line of text is 4/3 of the size
+# high (baseline at 1 size from its top).
+BAND_FONT_SIZE = 18
+# data with decimals (distance, sleep): the format of the band for them ("%.1f"
+# in the official Band 11 faces) has not been tried: not with the band font yet
+DECIMAL_DATA = ("distance", "sleep_duration")
+
+
+def band_font(el):
+    """The band font settings of a number element, or None (pictures)."""
+    bf = el.get("band_font") if el.get("type") == "number" else None
+    return bf if isinstance(bf, dict) else None
+
+
+def _band_size(bf):
+    return bf.get("size", BAND_FONT_SIZE)
+
+
+def _band_line(bf):
+    """Height of the line of text: 4/3 of the size (wrist, TXT4 and TXT5)."""
+    return int(round(_band_size(bf) * 4.0 / 3))
+
+
+def text_box(el, lo=0):
+    """A straight number in the band font, centred on X: the box the band centres
+    it in, as wide as it can be without leaving the screen (or going left of the
+    corner lo of a complication), and as high as a line. -> (w, h) or None."""
+    bf = band_font(el)
+    if bf is None or bf.get("arc") or el.get("align", "left") != "center":
+        return None
+    x = el.get("x", 0)
+    half = min(x - lo, SCREEN_W - x)
+    return (2 * half, _band_line(bf)) if half > 0 else (0, _band_line(bf))
+
+
+def _block_x(el, lo=0):
+    """Where the block of an element starts: X, but for a centred text in the
+    band font the left side of its box."""
+    box = text_box(el, lo)
+    return el["x"] - box[0] // 2 if box else el["x"]
 
 
 def _natural(name):
@@ -377,9 +427,12 @@ class _FaceCompiler(object):
     def say(self, msg):
         self._warn(" › ".join(self.path) + ": " + msg if self.path else msg)
 
-    def element(self, el):
-        """-> (type, index) of the block for this element."""
+    def element(self, el, lo=0):
+        """-> (type, index) of the block for this element. lo: the left side of
+        the complication it is in (0 on the face)."""
         t = el["type"]
+        if band_font(el) is not None:
+            return 7, self._add(container.WIDGETS, self.text(el, lo))
         if t == "image":
             return 2, self.img(_need(el, "image"))
         if t == "image_list_static":
@@ -405,6 +458,8 @@ class _FaceCompiler(object):
                 if ch.get("space_before"):
                     children.append({"type": 2, "pad": 0,
                                      "index": self.at(where, self.spacer, ch["space_before"], el)})
+                if (band_font(ch) or {}).get("arc"):
+                    raise ProjectError(tr("cerr.text_arc_row"), [where])
                 if ch.get("type") == "number" and ch.get("align", "left") not in ("left", 1):
                     # in a row the band places the piece: its digits are aligned left in every
                     # official file, and the editor draws them so. Aligned right, the band drew
@@ -483,12 +538,74 @@ class _FaceCompiler(object):
             o["low"] = el["bin"]["low"]
         return o
 
+    def text(self, el, lo=0):
+        """A number written by the band with its own font: the Text block."""
+        bf = band_font(el)
+        code = self.code(el["data"])
+        if el["data"] in DECIMAL_DATA:
+            raise ProjectError(tr("cerr.text_decimal", el["data"]))
+        font = bf.get("font", "misans")
+        if font not in blocks.TEXT_FONTS:
+            raise ProjectError(tr("cerr.text_font", font))
+        color = bf.get("color", "#ffffff")
+        if not isinstance(color, str) or not re.match(r"^#[0-9a-fA-F]{6}$", color):
+            raise ProjectError(tr("cerr.text_color", color))
+        rgb = tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+        size = _band_size(bf)
+        if isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= 255:
+            raise ProjectError(tr("cerr.out_of_range", tr("f.band_size") + " (size)", size, 1, 255))
+        # the format: what comes before and after is written as it is ("%" doubled)
+        spec = "%d"
+        n = el.get("digits", 1)
+        if el.get("zeros") and isinstance(n, int) and not isinstance(n, bool) and 1 < n <= 9:
+            spec = "%%0%dd" % n
+        before, after = str(bf.get("before", "")), str(bf.get("after", ""))
+        fmt = before.replace("%", "%%") + spec + after.replace("%", "%%")
+        if len(fmt.encode("utf-8")) > 255:
+            raise ProjectError(tr("cerr.text_long", len(fmt.encode("utf-8"))))
+        for key in ("angle", "unit", "unit_rule"):
+            if el.get(key):
+                self.warn(tr("cwarn.text_ignored", tr("f." + key)))
+        if font == "misansf" and any(unicodedata.category(ch).startswith("L") and ch != "\u00b5"
+                                     for ch in before + after):
+            # misansf has no letters: the band draws an empty box (wrist, TXT2)
+            self.warn(tr("cwarn.text_letters"))
+        align = el.get("align", "left")
+        if align not in ("left", "center"):
+            self.warn(tr("cwarn.text_right"))
+            align = "left"
+        arc = bf.get("arc")
+        if arc:
+            radius = arc.get("radius", 0)
+            if isinstance(radius, float) and radius.is_integer():
+                radius = int(radius)
+            if isinstance(radius, bool) or not isinstance(radius, int) or radius < 0:
+                raise ProjectError(tr("cerr.not_whole", tr("f.radius") + " (radius)", radius))
+            span = abs(float(arc.get("span", 180)))
+            if not 0 < span <= 360:
+                raise ProjectError(tr("cerr.text_span", arc.get("span")))
+            if arc.get("reversed"):
+                span = -span
+            angle = float(arc.get("angle", 0))
+            # centred: the band centres the text in the middle of start ... start + span
+            start = angle - span / 2 if align == "center" else angle
+            while start > 180:                           # -180 ... 180 (the official files: -64, -117)
+                start -= 360
+            while start < -180:
+                start += 360
+            return blocks.encode_text(rgb, size, font, fmt, [code], align == "center",
+                                      arc=(radius, _decideg(start), _decideg(span)))
+        box = text_box(dict(el, align=align), lo)
+        if box and box[0] <= 0:
+            raise ProjectError(tr("cerr.text_edge", el.get("x"), lo))
+        return blocks.encode_text(rgb, size, font, fmt, [code], align == "center", box=box)
+
     def choice(self, ch, sx, sy, fit=None):
         items = []
         for k, el in enumerate(ch.get("elements", [])):
             where = _el_label(el, k + 1)
-            typ, idx = self.at(where, self.element, el)
-            x, y = el["x"] - sx, el["y"] - sy
+            typ, idx = self.at(where, self.element, el, sx)
+            x, y = _block_x(el, sx) - sx, el["y"] - sy
             if x < 0 or y < 0:
                 # fit: the corner that suits every element of every choice of the slot
                 fx, fy = fit or (min(sx, el["x"]), min(sy, el["y"]))
@@ -509,7 +626,7 @@ class _FaceCompiler(object):
         """One element of the face: its block, then its position."""
         if typ is None:
             typ, idx = self.element(el)
-        o = {"kind": "element", "index": idx, "type": typ, "x": el["x"], "y": el["y"]}
+        o = {"kind": "element", "index": idx, "type": typ, "x": _block_x(el), "y": el["y"]}
         if el.get("bin", {}).get("element_patch"):
             o["patch"] = el["bin"]["element_patch"]
         self._add(container.ELEMENTS, blocks.encode_element(o), type_=0)

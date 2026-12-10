@@ -3,7 +3,7 @@
 *English: [manual.md](manual.md)*
 
 Pills Maker crea quadranti (watchface) per **Xiaomi Smart Band 10 e 11** e li
-compila nel file `.bin` che la band installa. Versione beta: leggi prima le
+compila nel file `.bin` che la band installa. Leggi prima le
 [avvertenze](#avvertenze).
 
 ## 1. Avvio
@@ -67,7 +67,7 @@ con le estremità arrotondate.
 | Elemento | Cosa fa | Da sapere |
 |---|---|---|
 | Immagine | un PNG fermo | con la tendina *Apre* diventa una zona di tocco |
-| Cifre | un dato in cifre | X,Y = punto di allineamento; *Cifre* deve bastare per il dato; angolo con la rotella; *0-9 da prefisso…*, *copia speculare*, *metti in fila* |
+| Cifre | un dato in cifre | X,Y = punto di allineamento; *Cifre* deve bastare per il dato; angolo con la rotella; *0-9 da prefisso…*, *copia speculare*, *metti in fila*; con *Font della band* le scrive la band col suo carattere ([§11](#11-font-della-band)) |
 | Lista immagini | un'immagine scelta dal valore | *Dal valore*: per ogni immagine il valore da cui vale (*Dai nomi dei file*: `07.png` → 7) |
 | Lancetta | gira col dato | centro di rotazione, inizio e fine scala (valore, angolo; 0° = ore 12, orario): la rotazione del PNG la fa il compilatore; un giro vale al massimo 255 |
 | Arco, Barra | riempimento col dato | min/max ≤ 255, oppure *Estremi dai dati* (serve l'indicatore); il fondo va **prima** dell'arco |
@@ -176,9 +176,47 @@ che disegna le cifre con un file di carattere (TTF o OTF) e le salva in
   WCAG), immagini con più di 256 colori (più pesanti nel .bin) e segni che
   il carattere non ha.
 
+## 11. Font della band
+
+Nell'elemento **Cifre** la spunta **Font della band** fa scrivere il numero
+alla band col carattere dei suoi menu (MiSans): niente immagini, e scritte
+piccole ma nitide anche dove non c'è spazio, per esempio lungo le curve
+della pillola.
+
+- **Carattere**: *misans* (lettere, cifre, simboli) o *misansf* (solo cifre
+  e simboli, più sottile: al posto delle lettere la band disegna un
+  rettangolino vuoto). Corpo 18 px come le ufficiali della Band 10 (la riga
+  di testo è alta 24 px): non si cambia.
+- **Colore**, **Testo prima** e **Testo dopo** (es. `%`, ` min`, ` bpm`:
+  anche lo spazio conta), **Zeri iniziali** con le *Cifre* (es. `07`).
+- **Dritto**: X,Y è l'inizio della riga di testo, in alto (con *centro*, il
+  suo centro); la base delle cifre è 18 px più in basso. In una riga il
+  testo è sempre dritto e lo mette in fila la riga.
+- **Ad arco**: il testo segue un cerchio.
+  - *Centro del cerchio* e *Raggio*; *curva in alto* e *curva in basso*
+    mettono il centro su quello delle curve della pillola (106, 106 e
+    106, 414); *Dal bordo* dice a quanti px dal bordo dello schermo sta
+    l'esterno della riga di testo.
+  - *Angolo*: 0 = ore 12, positivi in senso orario (ore 3 = 90, ore 6 = 180,
+    ore 9 = 270 o −90); il testo può essere *centrato sull'angolo* o
+    partire *dall'angolo in poi*. *Ampiezza*: il tratto di arco a
+    disposizione, basta che contenga il testo.
+  - *Rovesciato*: per la curva in basso; il testo si legge da fuori e va in
+    senso antiorario, come nelle ufficiali.
+  - X,Y è l'angolo in alto a sinistra del quadrato attorno al cerchio
+    esterno del testo: dentro una complicazione è lui che deve stare a
+    destra e sotto l'angolo. Trascinando il testo si sposta il cerchio.
+  - *Copia speculare*: il cerchio ribaltato, il testo all'angolo opposto
+    (per esempio la batteria a destra e i minuti attivi a sinistra).
+- **Anteprima**: con MiSans se è installato sul computer (è gratuito, da
+  hyperos.mi.com/font), altrimenti con un carattere simile; il disegno vero
+  lo fa la band. Le guide mostrano il cerchio e il tratto d'arco.
+- Provato al polso sulla Band 10 (9/12/2026); sulla Band 11 non ancora. Per
+  ora niente dati coi decimali (distanza, durata del sonno).
+
 ## Avvertenze
 
-Pills Maker è un progetto amatoriale, **in versione beta**, non affiliato
+Pills Maker è un progetto amatoriale, non affiliato
 né approvato da Xiaomi. Il formato dei file è stato ricostruito esaminando
 quadranti e provando sulla band: può contenere errori.
 

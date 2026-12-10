@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.0.0 — 10/12/2026
+The first stable version: everything of the betas below, plus:
+- **Band font** in the Number element: a tick, and the band writes the
+  number with the font of its own menus (MiSans) instead of pictures. Font
+  misans (letters, digits, symbols) or misansf (digits and symbols only),
+  colour, text before and after (`%`, ` min`…), leading zeros; size 18 as
+  the official Band 10 faces. Straight (left or centred) or **along an
+  arc**: centre and radius of the circle (buttons for the two curves of the
+  pill, distance from the edge of the screen), angle, span, reversed for
+  the bottom curve, centred or from the angle on. On the face, in a row and
+  in a complication. The block was verified on the wrist on the Band 10
+  (tests of 09/12/2026): with the same settings the compiler writes the
+  same bytes as those tests. Not tried yet on the Band 11.
+- The preview uses MiSans if it is installed on the computer (free from
+  Xiaomi), else a similar font; the guides show the circle of a text along
+  an arc. Mirror copy works for these texts too.
+- Not yet with the band font: data with decimals (distance, sleep duration).
+
 ## 1.0.0-beta.5 — 08/12/2026
 - **Digits from a font** (the **Aa** button of the Pictures, in a tab of its
   own): from a TTF or OTF file it makes the digits list (0-9, minus, decimal

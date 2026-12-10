@@ -73,12 +73,34 @@ function dataStatus(id) {
   return d ? d.status : 'unknown';
 }
 
+// --- numbers in the band's own font (MiSans) ------------------------------------
+// "band_font" in a number element: the band writes the number with the font of
+// its menus, no pictures (see pills/project.py). Size 18 as the official Band 10
+// faces (the editor does not change it); the line of text is 4/3 of the size
+// high, its baseline one size below its top (wrist, 09/12/2026, TXT4-TXT5).
+const BAND_SIZE = 18;
+// data with decimals: their format with the band font has not been tried yet
+const BAND_DECIMAL = ['distance', 'sleep_duration'];
+// what is written after the number when the band font is turned on (it can be changed)
+const BAND_AFTER = {battery: '%', steps_pct: '%', calories_pct: '%', active_pct: '%', stand_pct: '%',
+                    sleep_pct: '%', humidity: '%', spo2: '%', heart_rate: ' bpm', calories: ' kcal',
+                    active_minutes: ' min', temperature: '°', temp_min: '°', temp_max: '°',
+                    temperature_f: '°', temp_min_f: '°', temp_max_f: '°', pressure: ' hPa'};
+
+function bandFont(el) {
+  return el && el.type === 'number' && el.band_font && typeof el.band_font === 'object' ? el.band_font : null;
+}
+function bandSize(bf) { return bf.size || BAND_SIZE; }
+function bandLine(bf) { return Math.round(bandSize(bf) * 4 / 3); }
+function bandArc(el) { const bf = bandFont(el); return bf && bf.arc ? bf.arc : null; }
+
 // a short description of an element, for the list
 function describe(el) {
   switch (el.type) {
     case 'image': case 'jump': return baseName(el.image) + (el.type === 'jump' ? ' → ' + jumpLabel(el.code) : '');
     case 'animation': return baseName(el.frames);
-    case 'number': case 'image_list': case 'hand': case 'arc': case 'bar': return dataLabel(el.data);
+    case 'number': return dataLabel(el.data) + (bandFont(el) ? ' · Aa' : '');
+    case 'image_list': case 'hand': case 'arc': case 'bar': return dataLabel(el.data);
     case 'row': return el.name || '';
     case 'slot': return slotName(el.slot);
     case 'image_list_static': return baseName(el.images);

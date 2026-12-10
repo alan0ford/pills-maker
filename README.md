@@ -6,7 +6,7 @@ the band installs.
 
 *Italiano più sotto.*
 
-> **Beta (1.0.0-beta.5).** Watchfaces made with it (format `0x0800`) are
+> **Version 1.0.0.** Watchfaces made with it (format `0x0800`) are
 > tested on the Band 10 and 11. Read the [disclaimer](#disclaimer) before
 > installing anything on your band.
 
@@ -30,6 +30,8 @@ it.
 - makes the pictures of digits and words from a font file (TTF/OTF), all
   of one size and on one baseline, with a guide to the sizes that work on
   the band;
+- or lets the band write a number with its own font (MiSans), straight or
+  along the curves of the screen;
 - compiles a project into a `.bin`;
 - tells what any watchface `.bin` contains and extracts its pictures;
 - compares two `.bin` files.
@@ -65,7 +67,7 @@ The interface texts are in `lang/`: one plain text file per language. Copy
 
 ## Disclaimer
 
-Pills Maker is a hobby project in **beta**. It is not affiliated with,
+Pills Maker is a hobby project. It is not affiliated with,
 endorsed or supported by Xiaomi. Xiaomi and Smart Band are trademarks of
 their owners. The file format was worked out by examining watchfaces and
 testing on real bands: it may be incomplete or wrong.
@@ -89,7 +91,7 @@ GNU General Public License v3.0 or later: see `LICENSE`.
 
 Editor e compilatore di quadranti per **Xiaomi Smart Band 10 e 11**: si
 costruisce il quadrante nell'editor e lo si compila nel `.bin` che la band
-installa. **Versione beta.**
+installa. **Versione 1.0.0.**
 
 - Serve solo Python 3.7 o più recente; si avvia con un doppio clic su
   `Pills_Maker.bat` (Linux, macOS: `sh pills_maker.sh`).
@@ -101,6 +103,8 @@ installa. **Versione beta.**
 - Crea le immagini di cifre e scritte da un file di carattere (TTF/OTF),
   tutte della stessa misura e sulla stessa linea di base, con una guida alle
   misure adatte alla band (pulsante **Aa**).
+- Oppure fa scrivere un numero alla band col suo carattere (MiSans), dritto
+  o lungo le curve dello schermo (*Font della band* nell'elemento Cifre).
 - Per installare il `.bin` sulla band c'è
   [PillsTransfer](https://github.com/alan0ford/PillsTransfer), un'app Android.
 - Di un `.bin` qualsiasi Pills Maker dice cosa contiene e ne estrae le
@@ -111,7 +115,7 @@ installa. **Versione beta.**
 
 ### Avvertenze
 
-Pills Maker è un progetto amatoriale **in versione beta**, non affiliato,
+Pills Maker è un progetto amatoriale, non affiliato,
 approvato né supportato da Xiaomi. Il formato dei file è stato ricostruito
 esaminando quadranti e provando su band reali: può essere incompleto o
 sbagliato.

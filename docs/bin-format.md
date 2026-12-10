@@ -203,9 +203,46 @@ pictures, with transparent margins) as wide as the indicator. With round ends
 the fill goes half the bar width beyond the end point, past the indicator: use
 flat ends (`0x0E`) when the indicator should sit on the top of the fill.
 
-**Text** (official files of both bands, e.g. Band 10 120917353403 and the new
-Band 11 files; not decoded yet): system font, straight or along an arc, with
-data inside.
+**Text** (48 + n bytes; official files of both bands: Band 10 120917353403 and
+353510, Band 11 120917429585 and 429925). The band writes the data with the
+font of its own menus (MiSans): no pictures. **Verified on the wrist** on the
+Band 10, 09/12/2026 (test files TXT1-TXT5): colours, sizes 18 to 96, both
+fonts, straight and along an arc, as an element of the face, in a row and in
+a complication choice. The nibble at `+3` is 0.
+
+| off | content |
+|---|---|
+| `+0..+7` | zero |
+| `+8..+10` | colour B, G, R (`+11` = 0) |
+| `+12` | size in px (u8) |
+| `+13` | font: `0x43` misans (letters, digits, symbols, also Chinese, Japanese, Korean), `0x44` misansf (digits and symbols only: a letter is an empty box; thinner and a little taller at the same size) |
+| `+14..+15` | `00 00`; `fc 03` with letter spacing −1 in the official editor (seems; not tried) |
+| `+16` | flags: `0x08` always, `+0x01` centred, `+0x40` along an arc |
+| `+20` | straight: u32 box, width in bits 8-17, height in bits 18-27, `0x3FF` = automatic (`00 ff ff 0f`); along an arc: u32 radius |
+| `+24`, `+26` | arc: i16 start and i16 span, tenths of a degree (0 = 12 o'clock, clockwise); a negative span = the text upside down, going anticlockwise |
+| `+28..+43` | zero |
+| `+44` | u8 length of the format (UTF-8, at most 255), `+45` u8 number of data, `+46..+47` zero |
+| then | the format, printf style (`%d`, `%02d`, `%%`, `%s` for text data such as `5E12`, fixed words; long and multi-byte strings work), then the data codes, 2 bytes each as written (`08 41`) |
+
+Geometry (wrist, TXT4 and TXT5): the line of text is L = 4/3 of the size
+high, the baseline one size below its top.
+- Straight: x, y = top left of the line (automatic box); with a box and
+  the centred flag the text is centred in it (official 429585: 85×39 at
+  size 29). In a row the row places it like any other piece.
+- Along an arc: x, y = top left of the square around the outer circle of
+  the text: centre at (x + r + L, y + r + L); the line lies between r and
+  r + L. Normal (positive span): letters standing outwards, baseline at
+  r + size/3, clockwise. Reversed (negative span): upside down, baseline at
+  r + size, anticlockwise (readable from outside on the bottom curve, as in
+  353403). Not centred: the text starts at the start angle; centred: in the
+  middle of start … start + span. A text shorter than the span is not
+  stretched; ±359° works.
+
+Pills Maker writes a Text for a number element with `band_font` (size 18,
+as the official Band 10 faces); a centred straight text gets a box as wide
+as the screen (or the corner of its complication) allows around x, one line
+high. Data with decimals (distance, sleep: `%.1f` in the official Band 11
+files) are not used yet.
 
 ## 6. Groups (type 8)
 

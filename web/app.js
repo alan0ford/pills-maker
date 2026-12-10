@@ -145,6 +145,7 @@ function draw() {
       const cx = el.x + el.center[0], cy = el.y + el.center[1];
       ctx.beginPath(); ctx.moveTo(cx - 5, cy); ctx.lineTo(cx + 5, cy); ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy + 5); ctx.stroke();
     }
+    if (el && bandArc(el) && S.sel.length === 1) drawBandGuides(ctx, el);
     if (el && el.type === 'hand' && el.pivot) {
       // the hand at the start and at the end of its scale, see-through
       const p = pic(el.image), sc = handScale(el);
@@ -617,10 +618,14 @@ function gaugeInputs(el) {
   return out;
 }
 
+// fields of a number that the band font does not use (or that bandForm shows itself)
+const BAND_SKIP = ['images', 'digits', 'align', 'zeros', 'spacing', 'angle', 'unit', 'unit_rule'];
+
 // the form of one element (also used for the children of a row)
 function elementForm(el, isChild) {
   const out = [];
   const ty = TYPES[el.type] || {fields: []};
+  const band = bandFont(el);
   if (isChild) {
     // empty px before this piece of the row (written as the official files do: a group of its own)
     const sp = numInput(el, 'space_before', {min: 0});
@@ -631,6 +636,7 @@ function elementForm(el, isChild) {
     out.push(fieldRow(t('f.pos'), numInput(el, 'x'), numInput(el, 'y')));
   }
   for (const [key, kind] of ty.fields) {
+    if (band && BAND_SKIP.includes(key)) continue;
     const label = t('f.' + key);
     switch (kind) {
       case 'int': out.push(fieldRow(label, numInput(el, key))); break;
@@ -670,6 +676,10 @@ function elementForm(el, isChild) {
         const st = dataStatus(el[key]);
         if (st === 'unverified') out.push(h('div', {class: 'warn'}, t('chk.unverified')));
         if (st === 'unknown') out.push(h('div', {class: 'warn'}, t('chk.unknowndata')));
+        if (el.type === 'number' && key === 'data') {
+          out.push(bandToggle(el));
+          if (band) out.push(...bandForm(el, isChild));
+        }
         break;
       }
       case 'align':
@@ -740,17 +750,165 @@ function elementForm(el, isChild) {
   return out;
 }
 
+// --- numbers in the band's own font (MiSans) --------------------------------------
+// The band writes the number with the font of its menus: no pictures. Size 18,
+// as the official Band 10 faces (not changed here). See pills/project.py.
+
+function bandToggle(el) {
+  const cb = h('input', {type: 'checkbox'});
+  cb.checked = !!bandFont(el);
+  cb.addEventListener('change', () => change(() => {
+    if (cb.checked) {
+      el.band_font = {font: 'misans', color: '#ffffff', before: '', after: BAND_AFTER[el.data] || ''};
+      if (el.align === 'right') el.align = 'left';
+      // what pictures only can do (the folder of the digits stays, for going back)
+      delete el.angle; delete el.unit; delete el.unit_rule; delete el.spacing;
+    } else delete el.band_font;
+  }, true));
+  return fieldRow(t('band.use'), h('div', {class: 'line'}, cb, h('span', {class: 'dim'}, t('band.use.tip'))));
+}
+
+// the middle of a text along an arc: where a straight text goes when the arc is turned off
+function bandArcMiddle(el) {
+  const lay = bandArcLayout(el, el.x || 0, el.y || 0), g = lay.g;
+  const a = (lay.from + lay.to) / 2 * Math.PI / 180;
+  return [Math.round(g.cx + g.base * Math.sin(a)), Math.round(g.cy - g.base * Math.cos(a) - g.s)];
+}
+
+function bandForm(el, isChild) {
+  const bf = el.band_font, out = [];
+  const warn = h('div', {class: 'warn'});
+  const showWarn = () => {
+    const w = [];
+    if (BAND_DECIMAL.includes(el.data)) w.push(t('band.decimal'));
+    if (bf.font === 'misansf' && /(?!µ)\p{L}/u.test((bf.before || '') + (bf.after || ''))) w.push(t('band.noletters'));
+    warn.textContent = w.join(' ');
+    warn.style.display = w.length ? '' : 'none';
+  };
+  out.push(fieldRow(t('band.font'), selectInput(bf, 'font', [['misans', t('band.misans')], ['misansf', t('band.misansf')]],
+                                                 null, true)));
+  const col = h('input', {type: 'color', value: /^#[0-9a-f]{6}$/i.test(bf.color || '') ? bf.color : '#ffffff'});
+  col.addEventListener('input', () => change(() => { bf.color = col.value; }));
+  out.push(fieldRow(t('band.color'), col));
+  out.push(fieldRow(t('band.before'), textInput(bf, 'before', showWarn)));
+  out.push(fieldRow(t('band.after'), textInput(bf, 'after', showWarn)));
+  out.push(warn);
+  showWarn();
+  // leading zeros: %02d… (the band writes them, the number is never cut)
+  const zc = h('input', {type: 'checkbox'}); zc.checked = !!el.zeros;
+  zc.addEventListener('change', () => change(() => { el.zeros = zc.checked; if (zc.checked && !(el.digits > 1)) el.digits = 2; }, true));
+  out.push(fieldRow(t('f.zeros'), zc));
+  if (el.zeros) out.push(fieldRow(t('band.digits'), numInput(el, 'digits', {min: 1})));
+  if (isChild) {
+    out.push(h('div', {class: 'nota'}, t('row.align.note')));
+  } else {
+    const shape = h('select', {}, h('option', {value: 'straight'}, t('band.straight')), h('option', {value: 'arc'}, t('band.arc')));
+    shape.value = bf.arc ? 'arc' : 'straight';
+    shape.addEventListener('change', () => change(() => {
+      const L = bandSize(bf) * 4 / 3;
+      if (shape.value === 'arc') {
+        // on the nearer curve of the pill, 6 px from the edge, in its middle (as the official faces)
+        const low = (el.y || 0) > SCREEN[1] / 2;
+        const r = Math.max(0, Math.round(PILL_RADIUS - 6 - L));
+        bf.arc = {radius: r, angle: low ? 180 : 0, span: 180, reversed: low};
+        el.align = 'center';
+        el.x = Math.round(PILL_RADIUS - r - L);
+        el.y = Math.round((low ? SCREEN[1] - PILL_RADIUS : PILL_RADIUS) - r - L);
+      } else {
+        const [mx, my] = bandArcMiddle(el);
+        delete bf.arc;
+        el.align = 'center'; el.x = mx; el.y = my;
+      }
+    }, true));
+    out.push(fieldRow(t('band.shape'), shape));
+  }
+  if (!bf.arc) {
+    if (!isChild) out.push(fieldRow(t('f.align'), selectInput(el, 'align', [['left', t('align.left')], ['center', t('align.center')]],
+                                                               null, true)));
+  } else if (!isChild) out.push(...bandArcForm(el));
+  out.push(h('div', {class: 'nota'}, t('band.note')));
+  if (BANDFONT.found === false) out.push(h('div', {class: 'nota'}, t('band.preview.similar')));
+  if (BANDFONT.found === true) out.push(h('div', {class: 'nota'}, t('band.preview.misans')));
+  return out;
+}
+
+// a text along an arc: the circle (centre, radius) and where the text goes on it
+function bandArcForm(el) {
+  const bf = el.band_font, a = bf.arc, out = [];
+  const L = () => bandSize(bf) * 4 / 3;
+  const centre = () => [Math.round((el.x || 0) + (a.radius || 0) + L()), Math.round((el.y || 0) + (a.radius || 0) + L())];
+  const box = v => h('input', {type: 'number', value: v});
+  const [c0x, c0y] = centre();
+  const cx = box(c0x), cy = box(c0y);
+  const info = h('div', {class: 'nota'});
+  const edge = box('');
+  const showInfo = () => {
+    const lay = bandArcLayout(el, el.x || 0, el.y || 0);
+    const [x, y] = centre();
+    const pill = x === PILL_RADIUS && (y === PILL_RADIUS || y === SCREEN[1] - PILL_RADIUS);
+    edge.disabled = !pill;
+    if (document.activeElement !== edge) edge.value = pill ? PILL_RADIUS - (a.radius || 0) - Math.round(L()) : '';
+    info.textContent = t('band.arc.info', Math.round(lay.total), Math.round(normDeg(Math.min(lay.from, lay.to))),
+                         Math.round(normDeg(Math.max(lay.from, lay.to))), (a.radius || 0), (a.radius || 0) + Math.round(L()));
+  };
+  const setCentre = (x, y, structural) => change(() => {
+    el.x = Math.round(x - (a.radius || 0) - L()); el.y = Math.round(y - (a.radius || 0) - L());
+  }, structural);
+  const onCentre = () => {
+    const x = parseFloat(cx.value), y = parseFloat(cy.value);
+    if (!isNaN(x) && !isNaN(y)) { setCentre(x, y); showInfo(); }
+  };
+  cx.addEventListener('input', onCentre); cy.addEventListener('input', onCentre);
+  out.push(fieldRow(t('band.centre'), cx, cy));
+  out.push(h('div', {class: 'btnrow'},
+    h('button', {title: t('band.top.tip'), onclick: () => setCentre(PILL_RADIUS, PILL_RADIUS, true)}, t('band.top')),
+    h('button', {title: t('band.bottom.tip'), onclick: () => setCentre(PILL_RADIUS, SCREEN[1] - PILL_RADIUS, true)}, t('band.bottom'))));
+  // the radius: the centre stays where it is
+  const setRadius = v => {
+    const d = v - (a.radius || 0);
+    change(() => { el.x -= d; el.y -= d; a.radius = v; });
+    showInfo();
+  };
+  const rr = box(a.radius || 0);
+  rr.min = 0;
+  rr.addEventListener('input', () => { const v = parseInt(rr.value, 10); if (!isNaN(v) && v >= 0) { setRadius(v); edge.value = ''; showInfo(); } });
+  out.push(fieldRow(t('band.radius'), rr));
+  // or the distance of the outer edge of the text from the edge of the screen (on a curve of the pill)
+  edge.addEventListener('input', () => {
+    const m = parseInt(edge.value, 10);
+    if (isNaN(m)) return;
+    const v = PILL_RADIUS - m - Math.round(L());
+    if (v < 0) return;
+    rr.value = v; setRadius(v);
+  });
+  out.push(fieldRow(t('band.edge'), edge));
+  const rev = h('input', {type: 'checkbox'}); rev.checked = !!a.reversed;
+  rev.addEventListener('change', () => { change(() => { a.reversed = rev.checked; }); showInfo(); });
+  out.push(fieldRow(t('band.reversed'), h('div', {class: 'line'}, rev, h('span', {class: 'dim'}, t('band.reversed.tip')))));
+  out.push(fieldRow(t('band.align'), selectInput(el, 'align', [['left', t('band.arc.from')], ['center', t('band.arc.mid')]],
+                                                 null, true)));
+  out.push(fieldRow(t(el.align === 'center' ? 'band.angle.mid' : 'band.angle.from'),
+                    numInput(a, 'angle', {step: 0.1, after: showInfo})));
+  out.push(fieldRow(t('band.span'), numInput(a, 'span', {step: 0.1, min: 0.1, after: showInfo})));
+  out.push(info);
+  out.push(h('div', {class: 'nota'}, t('band.arc.note')));
+  showInfo();
+  return out;
+}
+
 // --- tools of the digits (from Maker 10) ---------------------------------------
 
 // the left edge of a number field along its writing, from its anchor X,Y
 function numberLeft(el, w) { return el.align === 'center' ? -Math.floor(w / 2) : el.align === 'right' ? -w : 0; }
-function numberWidth(el) { return numberLayout(el, simValue(el.data))[0]; }
+function numberWidth(el) { return bandFont(el) ? bandTextWidth(el) : numberLayout(el, simValue(el.data))[0]; }
 
 function numberTools(el) {
-  const out = [h('div', {class: 'nota'}, t('num.anchor'))];
+  const bf = bandFont(el);
+  const out = [h('div', {class: 'nota'}, t(bf ? (bf.arc ? 'band.anchor.arc' : 'band.anchor') : 'num.anchor'))];
   out.push(h('div', {class: 'btnrow'}, h('button', {title: t('num.mirror.tip'), onclick: mirrorNumbers}, t('num.mirror'))));
   const list = curList();
-  const others = list.filter(e => e.type === 'number' && e !== el);
+  // "follows the field": along a straight line only
+  const others = bandArc(el) ? [] : list.filter(e => e.type === 'number' && e !== el && !bandArc(e));
   if (others.length) {
     const sel = h('select', {}, ...others.map((e, k) => h('option', {value: k},
       dataLabel(e.data) + '  (' + e.x + ',' + e.y + (e.angle ? ', ' + e.angle + '°' : '') + ')')));
@@ -770,7 +928,7 @@ function numberAfter(el, prev) {
   const r = (prev.angle || 0) * Math.PI / 180;
   change(() => {
     el.x = Math.round(prev.x + ax * Math.cos(r)); el.y = Math.round(prev.y + ax * Math.sin(r));
-    if (prev.angle) el.angle = prev.angle; else delete el.angle;
+    if (prev.angle && !bandFont(el)) el.angle = prev.angle; else delete el.angle;
   }, true);
   toast(t('num.after.done', dataLabel(prev.data)));
 }
@@ -785,7 +943,18 @@ function mirrorNumbers() {
   if (!chosen.length) return toast(t('num.mirror.need'));
   pushUndo();
   const groups = new Map(), news = [];
-  for (const e of chosen) { const k = (e.angle || 0).toFixed(1); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  // a text along an arc: the circle mirrored, the text at the mirrored angle, still
+  // readable (not reversed). Centred texts exactly; texts from the start of the arc
+  // with the length of the preview (the font of the band may differ a little)
+  for (const e of chosen.filter(x => bandArc(x))) {
+    const lay = bandArcLayout(e, e.x || 0, e.y || 0), g = lay.g;
+    const c = clone(e);
+    c.x = Math.round(SCREEN[0] - g.cx - g.r - g.L);
+    const a = g.centred ? -g.angle : -g.angle - (g.rev ? -1 : 1) * lay.total;
+    c.band_font.arc.angle = Math.round(normDeg(a) * 10) / 10;
+    list.push(c); news.push(list.length - 1);
+  }
+  for (const e of chosen.filter(x => !bandArc(x))) { const k = (e.angle || 0).toFixed(1); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
   for (const g of groups.values()) {
     const a = g[0].angle || 0, r = a * Math.PI / 180, co = Math.cos(r), si = Math.sin(r), O = [g[0].x, g[0].y];
     const info = g.map(e => {
@@ -893,6 +1062,7 @@ function rowMembership(el) {
       if (i < 0) return;
       list.splice(i, 1);
       const c = clone(el); delete c.x; delete c.y;
+      if (bandArc(c)) delete c.band_font.arc;          // in a row a text is straight
       row.children = row.children || [];
       row.children.push(c);
       S.sel = [list.indexOf(row)]; S.sub = [row.children.length - 1];
@@ -1179,8 +1349,9 @@ function runChecks() {
   const out = [];
   const f = face();
   if (!f || f.verbatim) return out;
-  const walk = (els, where) => {
+  const walk = (els, where, inRow) => {
     for (const el of els || []) {
+      const band = bandFont(el);
       for (const k of ['data', 'min_data', 'max_data']) {
         const st = dataStatus(el[k]);
         if (st === 'unverified') out.push(t('chk.unverified.el', where, dataLabel(el[k])));
@@ -1191,22 +1362,29 @@ function runChecks() {
           out.push(t(autoPicture(el[k]) ? 'chk.missing.auto' : 'chk.missing', where, el[k]));
       }
       for (const k of ['images', 'frames']) {
-        if (el[k] && !frames(el[k]).length) out.push(t('chk.missing', where, el[k]));
+        if (el[k] && !frames(el[k]).length && !band) out.push(t('chk.missing', where, el[k]));
       }
       if (el.min_data && !el.indicator) out.push(t('chk.indicator.el', where));
       const need = {image: 'image', jump: 'image', hand: 'image', arc: 'texture', bar: 'texture',
                     number: 'images', image_list: 'images', animation: 'frames'}[el.type];
-      if (need && !el[need]) out.push(t('chk.nopic', where, typeName(el.type)));
+      if (need && !el[need] && !band) out.push(t('chk.nopic', where, typeName(el.type)));
       if (el.type === 'row' && ((el.app ?? 0x5000) >> 12) !== 5) out.push(t('chk.rowapp', where, el.name || ''));
-      if (el.type === 'number' && el.images && frames(el.images).length < 11 && canBeNegative(el.data))
+      if (el.type === 'number' && !band && el.images && frames(el.images).length < 11 && canBeNegative(el.data))
         out.push(t('chk.minus', where, dataLabel(el.data)));
       if (el.type === 'animation' && S.proj.format === '0903') out.push(t('chk.anim0903', where));
-      if (el.type === 'number' && el.images) {
+      if (el.type === 'number' && el.images && !band) {
         const fr = frames(el.images);
         if (fr.length && fr.length < 10) out.push(t('chk.need10', where, dataLabel(el.data), fr.length));
         if (el.data === 'distance' && fr.length >= 12 && (el.digits || 0) < 20) out.push(t('chk.distdigits', where));
       }
-      if (el.type === 'number' && el.data && el.data !== 'distance' && el.digits > 0 && el.digits < 20) {
+      if (band) {
+        // the band font: no data with decimals yet, no letters in misansf, no arc in a row
+        if (BAND_DECIMAL.includes(el.data)) out.push(t('chk.band.decimal', where, dataLabel(el.data)));
+        if (band.font === 'misansf' && /(?!µ)\p{L}/u.test((band.before || '') + (band.after || '')))
+          out.push(t('chk.band.letters', where, dataLabel(el.data)));
+        if (inRow && band.arc) out.push(t('chk.band.arcrow', where, dataLabel(el.data)));
+      }
+      if (el.type === 'number' && !band && el.data && el.data !== 'distance' && el.digits > 0 && el.digits < 20) {
         const d = CAT.dataById[el.data];
         if (d && d.sim) {
           const big = Math.trunc(Math.max(Math.abs(d.sim.max || 0), Math.abs(d.sim.min || 0)));
@@ -1215,6 +1393,7 @@ function runChecks() {
       }
       // the .bin has one width and one height per list: all its pictures of one size
       for (const k of ['images', 'frames']) {
+        if (band) continue;
         const sz = listSizes(el[k]);
         if (sz.length > 1) out.push(t('chk.sizes', where, baseName(el[k]), sz.join(', ')));
       }
@@ -1227,7 +1406,7 @@ function runChecks() {
         if (!(el.children || []).length) out.push(t('chk.rowempty', where, el.name || ''));
         if (new TextEncoder().encode(el.name || '').length > 40) out.push(t('chk.rowname40', where, el.name));
       }
-      if (el.children) walk(el.children, where);
+      if (el.children) walk(el.children, where, true);
     }
   };
   walk(f.elements, t('chk.face'));
@@ -1779,6 +1958,8 @@ async function main() {
   S.version = st.version;
   await setupLang(st);
   await loadCatalogs();
+  // MiSans for the preview of the numbers in the band font, if it is installed
+  loadBandFonts().then(() => { draw(); if (selected().some(e => bandFont(e))) refreshProps(); }).catch(() => {});
   PIC.onload = () => {
     clearTimeout(main.tm);
     main.tm = setTimeout(() => { draw(); const b = $('#checks'); if (b) fillChecks(b); }, 30);

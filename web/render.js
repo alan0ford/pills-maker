@@ -100,6 +100,163 @@ function numberLayout(el, v) {
   return [Math.max(w, 1), Math.max(h, 1), glyphs];
 }
 
+// --- numbers in the band's own font (MiSans): the band writes them ------------------
+// The preview uses MiSans if it is installed on this computer (free from Xiaomi,
+// hyperos.mi.com/font), else a similar font. misans is drawn demibold (as the
+// official editor calls it), misansf a little thinner: an approximation.
+const BANDFONT = {
+  misans: {face: 'Pills MiSans', weight: 600,
+           local: ['MiSans Demibold', 'MiSans-Demibold', 'MiSans Semibold', 'MiSans-Semibold']},
+  misansf: {face: 'Pills MiSans F', weight: 400,
+            local: ['MiSans Regular', 'MiSans-Regular', 'MiSans Normal', 'MiSans-Normal']},
+  found: null,          // true: MiSans found on this computer; false: a similar font
+};
+
+async function loadBandFonts() {
+  let found = false;
+  for (const k of ['misans', 'misansf']) {
+    const f = BANDFONT[k];
+    try {
+      const ff = new FontFace(f.face, f.local.map(n => 'local("' + n + '")').join(', '), {weight: String(f.weight)});
+      await ff.load();
+      document.fonts.add(ff);
+      found = true;
+    } catch (e) { /* not installed under these names: the fallback fonts of bandCanvasFont */ }
+  }
+  // MiSans installed under another name: the family "MiSans" of the fallback list draws it
+  if (!found) {
+    const c = document.createElement('canvas').getContext('2d'), probe = '0123456789 %min';
+    c.font = '600 40px monospace'; const mono = c.measureText(probe).width;
+    c.font = '600 40px MiSans, monospace';
+    found = Math.abs(c.measureText(probe).width - mono) > 0.5;
+  }
+  BANDFONT.found = found;
+}
+
+function bandCanvasFont(bf) {
+  const f = BANDFONT[bf.font === 'misansf' ? 'misansf' : 'misans'];
+  return f.weight + ' ' + bandSize(bf) + 'px "' + f.face + '", MiSans, "Segoe UI", Roboto, Arial, sans-serif';
+}
+
+// the text the band writes, as the compiler writes its format: before, the
+// number (printf %d, or %02d… with the leading zeros), after
+function bandText(el, v) {
+  const bf = bandFont(el);
+  const w = Math.trunc(v);
+  let s = String(Math.abs(w));
+  const n = el.digits || 1;
+  if (el.zeros && n > 1 && n <= 9) s = s.padStart(n - (w < 0 ? 1 : 0), '0');
+  let txt = (bf.before || '') + (w < 0 ? '-' : '') + s + (bf.after || '');
+  // misansf has no letters: the band draws an empty box instead (wrist, TXT2)
+  if (bf.font === 'misansf') txt = txt.replace(/(?!µ)\p{L}/gu, '□');
+  return txt;
+}
+
+let _bandCtx = null;
+function bandMeasure(bf, txt) {
+  if (!_bandCtx) _bandCtx = document.createElement('canvas').getContext('2d');
+  _bandCtx.font = bandCanvasFont(bf);
+  return _bandCtx.measureText(txt).width;
+}
+
+function bandTextWidth(el) { return Math.ceil(bandMeasure(bandFont(el), bandText(el, simValue(el.data)))); }
+
+// Along an arc (wrist, TXT5): x, y is the top-left corner of the square around
+// the outer circle of the text; the centre is at x + r + L, y + r + L (L = 4/3 of
+// the size, the height of the line), the line of text lies between r and r + L.
+// Normal: letters standing outwards, baseline at r + 1/3 size, clockwise.
+// Reversed (negative span): upside down, baseline at r + size, anticlockwise
+// (readable on the bottom curve). Centred: in the middle of start … start + span.
+function bandArcGeom(el, x, y) {
+  const bf = bandFont(el), a = bf.arc, s = bandSize(bf), L = s * 4 / 3, r = a.radius || 0;
+  const rev = !!a.reversed;
+  const span = Math.abs(a.span ?? 180) * (rev ? -1 : 1);
+  const centred = el.align === 'center';
+  const angle = a.angle || 0;
+  return {cx: x + r + L, cy: y + r + L, r: r, L: L, s: s, rev: rev, span: span, angle: angle, centred: centred,
+          start: centred ? angle - span / 2 : angle, base: rev ? r + s : r + s / 3};
+}
+
+// where the band puts each letter: [{ch, w, a (degrees, centre of the letter)}], and the
+// angle the whole text takes. The letters advance along the baseline (seems: not measured)
+function bandArcLayout(el, x, y) {
+  const bf = bandFont(el), g = bandArcGeom(el, x, y);
+  const txt = bandText(el, simValue(el.data));
+  const chars = Array.from(txt);
+  const deg = len => len / Math.max(g.base, 1) * 180 / Math.PI;
+  let prev = 0;
+  const items = chars.map((ch, i) => {
+    const upto = bandMeasure(bf, chars.slice(0, i + 1).join(''));
+    const it = {ch: ch, w: upto - prev, at: prev};
+    prev = upto;
+    return it;
+  });
+  const total = deg(prev), dir = g.rev ? -1 : 1;
+  const a0 = g.centred ? g.angle - dir * total / 2 : g.start;
+  for (const it of items) it.a = a0 + dir * deg(it.at + it.w / 2);
+  return {g: g, items: items, total: total, from: a0, to: a0 + dir * total};
+}
+
+function drawBandText(ctx, el, x, y) {
+  const bf = bandFont(el), s = bandSize(bf), L = bandLine(bf);
+  ctx.save();
+  ctx.font = bandCanvasFont(bf);
+  ctx.fillStyle = bf.color || '#ffffff';
+  ctx.textBaseline = 'alphabetic';
+  if (!bf.arc) {
+    // straight: x, y = top left of the line (or its middle, centred); baseline at y + size
+    const txt = bandText(el, simValue(el.data));
+    const w = ctx.measureText(txt).width;
+    const x0 = el.align === 'center' ? x - w / 2 : x;
+    ctx.fillText(txt, x0, y + s);
+    ctx.restore();
+    return [Math.floor(x0), y, Math.max(1, Math.ceil(w)), L];
+  }
+  const lay = bandArcLayout(el, x, y), g = lay.g;
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const it of lay.items) {
+    const t = it.a * Math.PI / 180;
+    const px = g.cx + g.base * Math.sin(t), py = g.cy - g.base * Math.cos(t);
+    const rot = t + (g.rev ? Math.PI : 0);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    ctx.fillText(it.ch, -it.w / 2, 0);
+    ctx.restore();
+    // the box of the letter (its part of the line: 1 size above the baseline, 1/3 below)
+    const co = Math.cos(rot), si = Math.sin(rot);
+    for (const [u, v] of [[-it.w / 2, -s], [it.w / 2, -s], [it.w / 2, s / 3], [-it.w / 2, s / 3]]) {
+      const qx = px + u * co - v * si, qy = py + u * si + v * co;
+      x1 = Math.min(x1, qx); y1 = Math.min(y1, qy); x2 = Math.max(x2, qx); y2 = Math.max(y2, qy);
+    }
+  }
+  ctx.restore();
+  if (x1 === Infinity) return [x, y, 10, 10];
+  return [Math.floor(x1), Math.floor(y1), Math.max(1, Math.ceil(x2 - x1)), Math.max(1, Math.ceil(y2 - y1))];
+}
+
+// Editor only: the circle of a text along an arc (centre, the two edges of the
+// line of text) and the part of it where the text goes, for the selected element
+function drawBandGuides(ctx, el) {
+  if (!bandArc(el)) return;
+  const lay = bandArcLayout(el, el.x || 0, el.y || 0), g = lay.g;
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#ffb45470'; ctx.setLineDash([2, 3]);
+  for (const r of [g.r, g.r + g.L]) { ctx.beginPath(); ctx.arc(g.cx, g.cy, r, 0, 2 * Math.PI); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#ffb454';
+  const a = Math.min(g.start, g.start + g.span), b = Math.max(g.start, g.start + g.span);
+  ctx.beginPath(); ctx.arc(g.cx, g.cy, g.base, rad(a), rad(b)); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(g.cx - 5, g.cy); ctx.lineTo(g.cx + 5, g.cy); ctx.moveTo(g.cx, g.cy - 5); ctx.lineTo(g.cx, g.cy + 5);
+  // the angle given in the panel: where the text starts, or its middle
+  const t = g.angle * Math.PI / 180;
+  ctx.moveTo(g.cx, g.cy); ctx.lineTo(g.cx + (g.r + g.L + 4) * Math.sin(t), g.cy - (g.r + g.L + 4) * Math.cos(t));
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawGlyphs(ctx, glyphs, x, y, sp) {
   for (const g of glyphs) {
     const p = pic(g);
@@ -165,6 +322,7 @@ function drawElement(ctx, el, x, y, opts) {
       return [x, y, 20, 20];
     }
     case 'number': {
+      if (bandFont(el)) return drawBandText(ctx, el, x, y);
       if (el.unit_rule === 2 && hideForUnit(el.data)) return null;
       const v = simValue(el.data);
       const [w, h, glyphs] = numberLayout(el, v);
@@ -311,7 +469,10 @@ function hideForUnit(id) {
 function childSize(el) {
   switch (el.type) {
     case 'image': { const p = pic(el.image); return p ? [p.width, p.height] : [0, 0]; }
-    case 'number': { const [w, h] = numberLayout(Object.assign({}, el, {align: 'left'}), simValue(el.data)); return [w, h]; }
+    case 'number': {
+      if (bandFont(el)) return [bandTextWidth(el), bandLine(bandFont(el))];
+      const [w, h] = numberLayout(Object.assign({}, el, {align: 'left'}), simValue(el.data)); return [w, h];
+    }
     case 'image_list': {
       const fr = frames(el.images); const k = listIndex(el.thresholds, simValue(el.data));
       const p = pic(fr[Math.max(k, 0)]); return k >= 0 && p ? [p.width, p.height] : [0, 0];
@@ -447,13 +608,14 @@ function drawSlotAnchors(ctx, face) {
     for (const c of (ch && ch.elements) || []) {
       const x = c.x || 0, y = c.y || 0;
       const bad = x < sx || y < sy;
-      const far = c.type === 'arc' || c.type === 'hand';
+      const far = c.type === 'arc' || c.type === 'hand' || !!bandArc(c);
       if (!bad && !far) continue;
       const col = bad ? '#ff4d4d' : '#5aa9ff';
       ctx.strokeStyle = col; ctx.fillStyle = col;
       let cx = null, cy = null;
       if (c.type === 'arc' && c.center) { cx = x + c.center[0]; cy = y + c.center[1]; }
       if (c.type === 'hand' && c.pivot) { cx = x + c.pivot[0]; cy = y + c.pivot[1]; }
+      if (bandArc(c)) { const g = bandArcGeom(c, x, y); cx = g.cx; cy = g.cy; }
       if (cx !== null) {
         ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(x + .5, y + .5); ctx.lineTo(cx + .5, cy + .5); ctx.stroke();
         ctx.setLineDash([]); ctx.beginPath(); ctx.arc(cx + .5, cy + .5, 2, 0, 7); ctx.stroke();

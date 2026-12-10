@@ -118,7 +118,8 @@ def _fields(d, spec):
 
 # allowed range of the numeric formats
 RANGES = {"u8": (0, 255), "i8": (-128, 127), "u16": (0, 65535), "i16": (-32768, 32767),
-          "u24": (0, 0xFFFFFF), "u32": (0, 0xFFFFFFFF), "i32": (-0x80000000, 0x7FFFFFFF)}
+          "u24": (0, 0xFFFFFF), "u32": (0, 0xFFFFFFFF), "i32": (-0x80000000, 0x7FFFFFFF),
+          "u10": (0, 0x3FF)}         # u10: the sides of the box of a Text (see encode_text)
 
 
 class FieldError(ValueError):
@@ -241,6 +242,54 @@ def encode_widget(o):
     if o["kind"] == "imagelist":
         struct.pack_into("<%di" % len(o["thresholds"]), b, 16, *o["thresholds"])
     return _apply_patch(b, o)
+
+
+# --- Text: a number written by the band with its own font -----------------------
+# The font of the band's menus (MiSans), as in the official faces 120917353403
+# and 353510 (Band 10), 429585 and 429925 (Band 11). A widget block of 48 + n
+# bytes; the nibble at +3 is 0, so decode_widget() keeps it as "raw":
+#   +8..+10  colour B, G, R (+11 = 0)
+#   +12      size in px (verified on the wrist from 18 to 96)
+#   +13      font: 0x43 misans (letters, digits, symbols), 0x44 misansf (digits
+#            and symbols only)
+#   +16      flags: 0x08 always, +0x01 centred, +0x40 along an arc
+#   +20      straight: u32 box, width in bits 8-17 and height in bits 18-27
+#            (0x3FF = automatic); along an arc: u32 radius, then
+#   +24/+26  i16 start and i16 span in tenths of a degree (0 = 12 o'clock,
+#            clockwise; a negative span = text upside down, anticlockwise)
+#   +44      u8 length of the format, +45 u8 number of data, then the format
+#            (UTF-8, printf style: "%d%%") and the data codes, 2 bytes each.
+# Verified on the wrist on 09/12/2026 (Band 10, tests TXT1-TXT5).
+TEXT_FONTS = {"misans": 0x43, "misansf": 0x44}
+TEXT_AUTO = 0x3FF
+
+
+def encode_text(color, size, font, fmt, codes, centred=False, box=None, arc=None):
+    """color: (r, g, b); size: px; font: "misans" or "misansf"; fmt: printf
+    format; codes: data codes ("0841"); box: (w, h) of a straight text (None =
+    automatic); arc: (radius, start, span) with the angles in tenths of a degree."""
+    b = bytearray(44)
+    r, g, bl = color
+    b[8:11] = bytes((bl, g, r))
+    _fill(b, [("size", 12, "u8")], {"size": size})
+    b[13] = TEXT_FONTS[font]
+    b[16] = 0x08 | (0x01 if centred else 0) | (0x40 if arc else 0)
+    if arc:
+        _fill(b, [("radius", 20, "u32"), ("start", 24, "i16"), ("span", 26, "i16")],
+              {"radius": arc[0], "start": arc[1], "span": arc[2]})
+    else:
+        w, h = box or (TEXT_AUTO, TEXT_AUTO)
+        for name, v in (("w", w), ("h", h)):
+            if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= TEXT_AUTO:
+                raise FieldError(name, v, "u10")
+        struct.pack_into("<I", b, 20, w << 8 | h << 18)
+    raw = fmt.encode("utf-8")
+    if len(raw) > 255:
+        raise FieldError("format", fmt, "u8")
+    b += bytes((len(raw), len(codes), 0, 0)) + raw
+    for c in codes:
+        b += bytes.fromhex(c)
+    return bytes(b)
 
 
 # --- groups (type 8) -------------------------------------------------------------
