@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 — 25/12/2026
+- **Outline for the AOD** (button next to **Aa** in the Pictures): from a
+  list of digits, or any pictures with a transparent background, it makes the
+  same shapes with only their edge lit, same size and same place, into a new
+  list `<name>_aod`. The thickness is chosen on a preview, which also says
+  how many pixels stay lit. The originals are not touched.
+- **File .bin…** opens files that mark a face without a preview with
+  `FFFFFFFF` instead of 0 (it stopped with an error). A damaged file now
+  gives a clear message. The AOD is recognised also in files with short face
+  headers.
+- **File .bin…** warns when a `.bin` contains **scripts** (programs in Lua
+  that run on the band), as soon as the file is chosen and again after the
+  extraction; also in `pills info` and `pills extract`. Pills Maker does not
+  check what they do, does not extract them and never writes any.
+
 ## 1.0.0 — 10/12/2026
 The first stable version: everything of the betas below, plus:
 - **Band font** in the Number element: a tick, and the band writes the

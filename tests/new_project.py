@@ -9,6 +9,7 @@ import base64
 import json
 import os
 import shutil
+import struct
 import sys
 import tempfile
 
@@ -280,6 +281,29 @@ def main():
         names = sorted(os.listdir(os.path.join(out, "face1")))
         assert "preview.png" in names and "img_000.png" in names and "list_000" in names
         assert rep["lists"] == 4 and rep["frames"] == 12 + 3 + 12 + 12
+        # scripts: none in our files; a .bin with one gets the warning
+        assert extract.script_warning(c2) == ""
+        body, name = b"print(1)", b"lua/main.lua"
+        c2.faces[0].sections[container.SCRIPTS].append(container.Entry(
+            0, 5, struct.pack("<I", len(body))[:3] + bytes([len(name)]) + bytes(16) + name + body))
+        c3 = container.read(container.write(c2))
+        assert extract.scripts(c3) == ["lua/main.lua"] and "lua/main.lua" in extract.script_warning(c3)
+        # faces without a preview: 0 in our files, FFFFFFFF in others (arcade80s.bin)
+        raw = bytearray(container.write(c2))
+        at = container.HEADER_SIZE + c2.face_size() + 4                # AOD, the second face
+        assert container.u32(raw, at) == 0 and extract.aod_faces(c2) == [False, True]
+        struct.pack_into("<I", raw, at, 0xFFFFFFFF)
+        c4 = container.read(raw)
+        assert c4.faces[1].preview is None and container.same(c2, c4)
+        # an offset outside the file: a BinError, not a crash
+        struct.pack_into("<I", raw, at, 0xFFFFFFF0)
+        for bad in (raw, raw[:300]):
+            try:
+                container.read(bad)
+            except container.BinError:
+                pass
+            else:
+                raise AssertionError("a damaged .bin was read")
         # broken projects: clear errors
         must_fail(d, lambda p, d: p["faces"][0]["elements"][2].update(data="#ABCD"), ["ABCD"])
         write(d, "images/odd/00.png", square(20, 30, (0, 0, 0, 255)))

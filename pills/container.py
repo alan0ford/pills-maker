@@ -127,9 +127,19 @@ class Container(object):
         return bytes(self.header[104:168])
 
 
+NO_PREVIEW = (0, 0xFFFFFFFF)            # both seen for "this face has no preview"
+
+
 def read(data):
-    """bytes -> Container. Raises BinError."""
-    d = bytes(data)
+    """bytes -> Container. Raises BinError, also when an offset of a damaged
+    or unknown file points outside it."""
+    try:
+        return _read(bytes(data))
+    except (struct.error, IndexError):
+        raise BinError("damaged or unknown file: an offset points outside it")
+
+
+def _read(d):
     if len(d) < HEADER_SIZE + 88 or d[:4] != SIGNATURE:
         raise BinError("not a watchface: missing signature 5A A5 34 12")
     c = Container()
@@ -146,7 +156,7 @@ def read(data):
             f.name = d[h + 8 + 8 * ns:h + 76 + 8 * ns]
             f.aod = u32(d, h + 76 + 8 * ns)
         pv = u32(d, h + 4)
-        if pv:
+        if pv not in NO_PREVIEW:
             f.preview = d[pv:pv + 12 + u32(d, pv + 8)]
             end = max(end, pv + len(f.preview))
         for t in range(ns):

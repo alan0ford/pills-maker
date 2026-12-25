@@ -29,11 +29,13 @@ def main(argv):
                 name = tr("cli.info.translated")
             fmt = "%04X" % int.from_bytes(bytes(c.header[16:18]), "little")
             _out(tr("cli.info.title", name, c.wf_id, len(d), fmt))
-            for i, f in enumerate(c.faces):
+            for i, (f, aod) in enumerate(zip(c.faces, extract.aod_faces(c))):
                 s = f.sections
-                _out("  " + tr("cli.info.face", i + 1, " " + tr("cli.info.aod") if f.aod else "",
+                _out("  " + tr("cli.info.face", i + 1, " " + tr("cli.info.aod") if aod else "",
                                 len(s[0]), len(s[2]), len(s[3]), len(s[7])))
             _out("  " + tr("cli.info.gear", tr("cli.yes") if c.gear == 6 else tr("cli.no")))
+            if extract.script_warning(c):
+                _out(tr("cli.warning", extract.script_warning(c)))
             return 0
         if cmd == "extract" and len(args) in (1, 2):
             # the pictures only: a .bin is never turned back into a project

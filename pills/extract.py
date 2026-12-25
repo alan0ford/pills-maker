@@ -29,15 +29,20 @@ def _clean(name):
     return out[:30].strip("_")
 
 
+def aod_faces(c):
+    """For each face, True if it is an AOD. Short face headers have no AOD
+    flag: there the AOD is the last face."""
+    n = len(c.faces)
+    return [bool(f.aod) if c.long_faces else n > 1 and i == n - 1 for i, f in enumerate(c.faces)]
+
+
 def face_folders(c):
     """The sub-folder of each face ("" when there is only one face)."""
     n = len(c.faces)
     if n == 1:
         return [""]
     out = []
-    for i, f in enumerate(c.faces):
-        # short face headers have no AOD flag: the AOD is the last face
-        aod = bool(f.aod) if c.long_faces else i == n - 1
+    for i, (f, aod) in enumerate(zip(c.faces, aod_faces(c))):
         title = f.name.split(b"\0")[0].decode("utf-8", "replace") if f.name else ""
         label = "face%d" % (i + 1)
         if aod:
@@ -54,12 +59,44 @@ def frame_name(k, n):
     return "%0*d.png" % (max(2, len(str(n - 1))), k)
 
 
+def scripts(c):
+    """The files of the scripts section (5) of all the faces, as a list of
+    names ([] = no scripts). A block is u24 length of the content, u8 length
+    of the name, 16 zero bytes, the name ("lua/main.lua"), the content: a
+    program in Lua, or a picture it uses. "?" for a name we cannot read."""
+    names = []
+    for f in c.faces:
+        for e in f.sections[container.SCRIPTS]:
+            raw = e.data[20:20 + e.data[3]] if len(e.data) > 20 else b""
+            name = raw.decode("utf-8", "replace")
+            names.append(name if name and name.isprintable() and "\ufffd" not in name else "?")
+    return names
+
+
+def script_facts(c):
+    """What the warning says: [number of files, names], [] if no scripts."""
+    names = scripts(c)
+    if not names:
+        return []
+    # the programs first; with none recognised, the first names
+    shown = sorted(set(n for n in names if n.lower().endswith(".lua"))) or sorted(set(names))
+    return [len(names), ", ".join(shown[:5]) + (" ..." if len(shown) > 5 else "")]
+
+
+def script_warning(c):
+    """The warning about the scripts of a .bin, "" if there are none."""
+    facts = script_facts(c)
+    return tr("xwarn.scripts", *facts) if facts else ""
+
+
 def extract(c, folder):
     """Container -> PNG files in folder. Returns a report:
     {"folder", "faces", "images", "lists", "frames", "previews", "warnings"}."""
     os.makedirs(folder, exist_ok=True)
     rep = {"folder": os.path.abspath(folder), "faces": len(c.faces), "images": 0,
            "lists": 0, "frames": 0, "previews": 0, "warnings": []}
+    if script_warning(c):
+        rep["warnings"].append(script_warning(c))
 
     def bad(face_no, what, e):
         rep["warnings"].append(tr("xwarn.picture", face_no, what, e))

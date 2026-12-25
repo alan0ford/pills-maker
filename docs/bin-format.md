@@ -44,7 +44,7 @@ sections, is 10 with format `0x0800` and 12 with format `0x0903`
 | offset | content |
 |---|---|
 | +0 | u32: `0x80000000` in long headers, 0 in short ones |
-| +4 | u32 offset of this face's preview image, 0 = none (AOD) |
+| +4 | u32 offset of this face's preview image, 0 = none (AOD); `FFFFFFFF` = none too, seen in a third-party file (`arcade80s.bin`, 25/12/2026) |
 | +8 + 8t | for section t: u16 count, u16 0, u32 offset of its descriptor table |
 | +8 + 8S | long headers only: 68 bytes of name (style name), then u32 1 = AOD face |
 
@@ -69,12 +69,19 @@ The section number is also the type byte of its descriptors.
 | 2 | single images |
 | 3 | image lists (digits, icons, animation frames) |
 | 4 | animations |
-| 5 | scripts (always empty on the Band 10) |
+| 5 | scripts in Lua and their files (empty in the official Band 10 files) |
 | 6 | labels (translated texts of the complication menu) |
 | 7 | widgets: data shown as digits, image lists, hands, arcs, bars, text |
 | 8 | groups: one per complication slot, or the system graph |
 | 9 | complication choices, jumps (touch to open an app), rows |
 | 10, 11 | format `0x0903` only, empty so far |
+
+A block of section 5 (read in a third-party Band 10 watchface, not tried on
+the wrist): u24 length of the content, u8 length of the name, 16 zero bytes,
+the name (`lua/main.lua`), the content. The program is plain text; its
+pictures are LVGL 9 image files, not the image blocks described below. An
+element of type 5 of the face points to the main script. Pills Maker does
+not write scripts: it only warns that a `.bin` has them.
 
 ### Descriptors (16 bytes)
 

@@ -6,7 +6,7 @@ the band installs.
 
 *Italiano più sotto.*
 
-> **Version 1.0.0.** Watchfaces made with it (format `0x0800`) are
+> **Version 1.1.0.** Watchfaces made with it (format `0x0800`) are
 > tested on the Band 10 and 11. Read the [disclaimer](#disclaimer) before
 > installing anything on your band.
 
@@ -30,10 +30,12 @@ it.
 - makes the pictures of digits and words from a font file (TTF/OTF), all
   of one size and on one baseline, with a guide to the sizes that work on
   the band;
+- makes the outline version of digits and pictures for the always-on display;
 - or lets the band write a number with its own font (MiSans), straight or
   along the curves of the screen;
 - compiles a project into a `.bin`;
-- tells what any watchface `.bin` contains and extracts its pictures;
+- tells what any watchface `.bin` contains, extracts its pictures and
+  warns if it has scripts;
 - compares two `.bin` files.
 
 Pills Maker does not install the `.bin` on the band: for that there is
@@ -91,7 +93,7 @@ GNU General Public License v3.0 or later: see `LICENSE`.
 
 Editor e compilatore di quadranti per **Xiaomi Smart Band 10 e 11**: si
 costruisce il quadrante nell'editor e lo si compila nel `.bin` che la band
-installa. **Versione 1.0.0.**
+installa. **Versione 1.1.0.**
 
 - Serve solo Python 3.7 o più recente; si avvia con un doppio clic su
   `Pills_Maker.bat` (Linux, macOS: `sh pills_maker.sh`).

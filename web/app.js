@@ -1530,6 +1530,112 @@ async function makeList() {
   } catch (e) { fail(e); }
 }
 
+// ---------------------------------------------------------------- outline pictures (AOD)
+// From the pictures of a list (or single ones) the same shapes with only their
+// edge lit: same size and same place, so the AOD digits fall exactly on those
+// of the face, and far fewer pixels are lit. Colours stay as they are.
+
+// px: RGBA bytes, changed in place. What stays is the ink minus the ink eroded
+// by th px; the last ring is weighted, so the inner edge is smooth. (The edge
+// lies half a pixel from the centre of the first pixel without ink: hence + 1.)
+// Out of the picture there is no ink: a shape that touches the border is closed.
+function outlinePixels(px, w, h, th) {
+  const a = new Float32Array(w * h), near = [], R = Math.ceil(th + 1);
+  for (let i = 0; i < a.length; i++) a[i] = px[4 * i + 3] / 255;
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    const k = Math.min(1, th + 1 - Math.hypot(dx, dy));
+    if (k > 0) near.push([dx, dy, k]);
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (!a[i]) continue;
+    let inner = 1;
+    for (const [dx, dy, k] of near) {
+      const X = x + dx, Y = y + dy;
+      const v = X < 0 || Y < 0 || X >= w || Y >= h ? 0 : a[Y * w + X];
+      inner = Math.min(inner, 1 - k * (1 - v));
+      if (inner <= 0) break;
+    }
+    px[4 * i + 3] = Math.round(255 * a[i] * (1 - inner));
+  }
+}
+
+function alphaSum(px) { let s = 0; for (let i = 3; i < px.length; i += 4) s += px[i]; return s; }
+
+function loadPixels(rel) {
+  return new Promise((ok, ko) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = h('canvas', {width: im.naturalWidth, height: im.naturalHeight});
+      const x = c.getContext('2d', {willReadFrequently: true});
+      x.drawImage(im, 0, 0);
+      ok({rel: rel, c: c, x: x, data: x.getImageData(0, 0, c.width, c.height)});
+    };
+    im.onerror = () => ko(new Error(t('outl.unreadable', rel)));
+    im.src = picUrl(rel);
+  });
+}
+
+async function outlineDialog() {
+  if (!S.path) return;
+  const src = S.resSel.filter(r => !r.endsWith('/') || frames(r).length);
+  if (!src.length) return toast(t('outl.need'), 4000);
+  let pics;
+  try { pics = await Promise.all(src.flatMap(r => r.endsWith('/') ? frames(r).map(loadPixels) : [loadPixels(r)])); }
+  catch (e) { return fail(e); }
+  // without transparency there is no shape to follow: only the border would stay
+  const full = pics.find(p => { const d = p.data.data; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return false; return true; });
+  if (full) return fail(new Error(t('outl.opaque', full.rel)));
+  const th = h('input', {type: 'number', min: 0.5, max: 12, step: 0.5, value: 2});
+  const suffix = h('input', {type: 'text', value: '_aod'});
+  const view = h('div', {class: 'outl'}), note = h('div', {class: 'nota'});
+  const make = () => {
+    const n = Math.max(0.5, Math.min(12, +th.value || 2));
+    let before = 0, after = 0;
+    for (const p of pics) {
+      const d = new ImageData(new Uint8ClampedArray(p.data.data), p.c.width, p.c.height);
+      before += alphaSum(d.data);
+      outlinePixels(d.data, d.width, d.height, n);
+      after += alphaSum(d.data);
+      p.x.putImageData(d, 0, 0);
+    }
+    const pct = before ? Math.round(100 * after / before) : 0;
+    note.textContent = t('outl.lit', pct) + (pct > 85 ? ' ' + t('outl.thin') : '');
+  };
+  for (const p of pics.slice(0, 12)) view.append(p.c);
+  th.addEventListener('input', make);
+  const create = async () => {
+    const sfx = suffix.value.trim().replace(/[\\/:*?"<>|.]/g, '_');
+    if (!sfx) return toast(t('outl.suffix.need'));
+    make();
+    const target = r => r.endsWith('/') ? r.slice(0, -1) + sfx + '/' : r.replace(/\.png$/i, '') + sfx + '.png';
+    const lists = src.filter(r => r.endsWith('/')).map(target), files = {};
+    for (const p of pics) {
+      const list = src.find(r => r.endsWith('/') && p.rel.startsWith(r));
+      files[list ? target(list) + p.rel.slice(list.length) : target(p.rel)] = p.c.toDataURL('image/png').split(',')[1];
+    }
+    try {
+      let r = await api('/api/font-images', {path: S.path, files: files, lists: lists});
+      if (r.conflicts) {
+        if (!confirm(t('fd.replace', r.conflicts.join('\n')))) return;
+        r = await api('/api/font-images', {path: S.path, files: files, lists: lists, replace: true});
+      }
+      closeDialog();
+      S.res = r.resources; S.resSel = src.map(target);
+      PIC.stamp++; PIC.cache = {};
+      refreshRes(); refreshProps(); draw();
+      log(t('outl.done', r.written, S.resSel.join(', ')), 'ok');
+      toast(t('outl.done', r.written, S.resSel.join(', ')), 4000);
+    } catch (e) { fail(e); }
+  };
+  dialog(h('h2', {}, t('outl.title')),
+    h('div', {class: 'nota'}, t('outl.note')),
+    fieldRow(t('outl.width'), th), fieldRow(t('outl.suffix'), suffix), view, note,
+    h('div', {class: 'end'}, h('button', {onclick: closeDialog}, t('dlg.cancel')),
+      h('button', {class: 'primary', onclick: create}, t('fd.create'))));
+  make();
+}
+
 // a list dropped on the face: digits if it has 10-12 pictures, else an image list
 function dropList(rel, at) {
   const n = frames(rel).length;
@@ -1818,6 +1924,7 @@ function binDialog() {
       const r = await api('/api/bin-info', {path: clean(path.value)});
       info.textContent = t('bin.info', r.name || '—', r.id, r.bytes, r.format, r.gear === 6 ? t('yes') : t('no')) + '\n' +
         r.faces.map((f, i) => t('bin.face', i + 1, f.aod ? ' ' + t('face.aod') : '', f.elements, f.images, f.lists, f.widgets)).join('\n');
+      if (r.scripts.length) info.append(h('div', {style: 'color:var(--acc2);font-weight:bold;margin-top:6px'}, '⚠ ' + t('xwarn.scripts', ...r.scripts)));
     } catch (e) { info.textContent = e.message; }
   };
   const picked = () => { binDialog.last = clean(path.value); suggest(); showInfo(); };
@@ -1984,6 +2091,7 @@ async function main() {
   $('#bImport').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
   $('#bMakeList').onclick = makeList;
+  $('#bOutline').onclick = outlineDialog;
   // "Digits from a font", in a tab of its own, on this project (web/font.html)
   $('#bFont').onclick = () => window.open('/web/font.html' + (S.path ? '?p=' + encodeURIComponent(S.path) : ''),
                                           'pills-font');

@@ -241,6 +241,7 @@ bin.extracted.faces = One sub-folder per face: face1, face2_aod …
 bin.extracted.short = {0} pictures extracted
 bin.err.project = {0} is the folder of a project: choose another one for the pictures.
 xwarn.picture = face {0}, {1}: picture that cannot be read ({2})
+xwarn.scripts = this .bin contains SCRIPTS: {0} files ({1}). They are programs that run on the band, not only pictures and data. Pills Maker does not check what they do: install it only if you trust the author.
 srv.outside = path outside the project: {0}
 srv.noproject = no {0} in {1}: it is not the folder of a project
 srv.exists = there is already a project in {0}
@@ -394,6 +395,18 @@ row.align.note = In a row the digits are always aligned left (as in the official
 
 # 1.0.0-beta.5 (8/12/2026): Digits from a font (web/font.html)
 res.font = Digits from a font: digits and words from a font file (opens in a new tab)
+res.outline = Outline for the AOD: from the selected pictures, the same shapes with only their edge lit
+outl.title = Outline for the AOD
+outl.need = First select a list (or some pictures) below, then press again.
+outl.note = The same pictures with only their edge lit: same size and same place as the originals, which are not touched. In the AOD use the new list at the same X,Y.
+outl.width = Thickness (px)
+outl.suffix = Add to the name
+outl.suffix.need = Write what to add to the name: the originals are never overwritten.
+outl.lit = Lit pixels: about {0}% of the originals.
+outl.thin = Strokes too thin for this thickness: they stay almost full.
+outl.opaque = {0} has no transparency: a transparent background is needed to find the edge.
+outl.unreadable = Unreadable picture: {0}
+outl.done = {0} outline pictures made: {1}
 srv.fontext = only .ttf and .otf font files
 srv.fontbig = font file too big (more than {0} MB)
 fd.title = Digits from a font

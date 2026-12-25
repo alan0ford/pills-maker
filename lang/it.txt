@@ -238,6 +238,7 @@ bin.extracted.faces = Una sottocartella per faccia: face1, face2_aod …
 bin.extracted.short = {0} immagini estratte
 bin.err.project = {0} è la cartella di un progetto: per le immagini scegline un'altra.
 xwarn.picture = faccia {0}, {1}: immagine che non si riesce a leggere ({2})
+xwarn.scripts = questo .bin contiene SCRIPT: {0} file ({1}). Sono programmi eseguiti dalla band, non solo immagini e dati. Pills Maker non controlla cosa fanno: installalo solo se ti fidi dell'autore.
 srv.outside = percorso fuori dal progetto: {0}
 srv.noproject = in {1} non c'è {0}: non è la cartella di un progetto
 srv.exists = in {0} c'è già un progetto
@@ -391,6 +392,18 @@ row.align.note = Nella riga le cifre sono sempre allineate a sinistra (come nell
 
 # 1.0.0-beta.5 (8/12/2026): Cifre da un carattere (web/font.html)
 res.font = Cifre da un carattere: cifre e scritte da un file di carattere (si apre in una scheda nuova)
+res.outline = Contorno per l'AOD: dalle immagini scelte crea le stesse forme con solo il bordo acceso
+outl.title = Contorno per l'AOD
+outl.need = Scegli prima una lista (o delle immagini) qui sotto, poi premi di nuovo.
+outl.note = Le stesse immagini con solo il bordo acceso: stessa misura e stessa posizione delle originali, che non vengono toccate. Nell'AOD usa la lista nuova alle stesse X,Y.
+outl.width = Spessore (px)
+outl.suffix = Aggiungi al nome
+outl.suffix.need = Scrivi cosa aggiungere al nome: le originali non si sovrascrivono.
+outl.lit = Pixel accesi: circa {0}% rispetto alle originali.
+outl.thin = Tratti troppo sottili per questo spessore: restano quasi pieni.
+outl.opaque = {0} non ha trasparenza: serve uno sfondo trasparente per trovare il bordo.
+outl.unreadable = Immagine non leggibile: {0}
+outl.done = {0} immagini a contorno create: {1}
 srv.fontext = solo file di carattere .ttf e .otf
 srv.fontbig = file di carattere troppo grande (più di {0} MB)
 fd.title = Cifre da un carattere

@@ -326,13 +326,14 @@ def bin_info(path):
     d = open(path, "rb").read()
     c = container.read(d)
     faces = []
-    for f in c.faces:
+    for f, aod in zip(c.faces, extract.aod_faces(c)):
         s = f.sections
-        faces.append({"aod": bool(f.aod), "elements": len(s[0]), "images": len(s[2]),
+        faces.append({"aod": aod, "elements": len(s[0]), "images": len(s[2]),
                       "lists": len(s[3]), "widgets": len(s[7]), "groups": len(s[8]), "t9": len(s[9])})
     name = c.name_raw.split(b"\0")[0].decode("utf-8", "replace") if c.name_table is None else ""
     return {"name": name, "id": c.wf_id, "bytes": len(d), "gear": c.gear,
-            "format": "%04X" % int.from_bytes(bytes(c.header[16:18]), "little"), "faces": faces}
+            "format": "%04X" % int.from_bytes(bytes(c.header[16:18]), "little"), "faces": faces,
+            "scripts": extract.script_facts(c)}
 
 
 # --- system dialogs (tkinter must run in the main thread) ------------------

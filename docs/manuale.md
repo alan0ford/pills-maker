@@ -50,7 +50,8 @@ con le estremità arrotondate.
   *Immagini* del progetto. Trascina un PNG dal disco sulle Immagini per
   aggiungerlo, un'immagine o una lista sul quadrante per creare un elemento.
   **Aa** crea cifre e scritte da un file di carattere
-  ([§10](#10-cifre-da-un-carattere)).
+  ([§10](#10-cifre-da-un-carattere)); il pulsante accanto crea il contorno
+  per l'AOD ([§5](#5-stili-aod-complicazioni)).
 - **Al centro**: il quadrante. Trascina gli elementi (calamite sui bordi;
   Alt = libero). Frecce: un passo; Shift 1 px; Ctrl 10 px.
 - **A destra**: le proprietà dell'elemento scelto; senza selezione, il
@@ -84,6 +85,12 @@ con le estremità arrotondate.
 - **Stile** = un quadrante intero scelto dall'ingranaggio (*+ stile*).
 - **AOD** = lo schermo sempre acceso: **mai vuoto** (almeno ore e minuti),
   niente tocchi. Con l'AOD vuoto il compilatore si ferma.
+  - **Contorno per l'AOD**: scegli una lista nelle *Immagini* e premi il
+    pulsante accanto ad **Aa**. Crea `<nome>_aod` con le stesse forme e solo
+    il bordo acceso (spessore a scelta): stessa misura e stessa posizione,
+    quindi nell'AOD basta usare la lista nuova alle stesse X,Y. Servono PNG
+    con lo sfondo trasparente. Con cifre fatte di puntini staccati svuota
+    ogni puntino, non la cifra intera.
 - **Complicazione**: un angolo (la sua Posizione) e più scelte. Doppio clic
   sul riquadro o *modifica* per entrare in una scelta. Ogni scelta ha nome
   it/en e *Al tocco apre*.
@@ -123,6 +130,11 @@ Di un .bin qualsiasi dice cosa contiene ed **estrae le immagini** (cartella
 `<nome>_images`, una sottocartella per faccia, ogni lista già pronta da
 copiare in `images/`). Non lo trasforma in un progetto: Pills Maker serve a
 fare quadranti propri. Rispetta il lavoro degli altri autori.
+
+Se il .bin contiene **script** (programmi in Lua eseguiti dalla band), un
+avviso lo dice, già prima dell'estrazione. Pills Maker non controlla cosa
+fanno e non li estrae: installa un quadrante così solo se ti fidi
+dell'autore. I quadranti fatti con Pills Maker non contengono mai script.
 
 Riga di comando: `python -m pills info|extract|compile|compare` (`--lang it`).
 

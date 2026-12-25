@@ -48,7 +48,8 @@ rounded ends.
 - **Left**: *Elements* (top of the list = drawn on top) and the project's
   *Pictures*. Drop a PNG from the disk on Pictures to add it, a picture or a
   list on the face to make an element. **Aa** makes digits and words from a
-  font file ([§10](#10-digits-from-a-font)).
+  font file ([§10](#10-digits-from-a-font)); the button next to it makes the
+  outline for the AOD ([§5](#5-styles-aod-complications)).
 - **Centre**: the face. Drag elements (magnets on the edges; Alt = free).
   Arrows: one grid step; Shift 1 px; Ctrl 10 px.
 - **Right**: properties of the selected element; with nothing selected, the
@@ -82,6 +83,12 @@ rounded ends.
 - **Style** = a whole watchface picked from the gear menu (*+ style*).
 - **AOD** = always-on display: **never empty** (at least hours and minutes),
   no touch. With an empty AOD the compiler stops.
+  - **Outline for the AOD**: select a list in the *Pictures* and press the
+    button next to **Aa**. It makes `<name>_aod`, the same shapes with only
+    their edge lit (you choose the thickness): same size and same place, so
+    in the AOD just use the new list at the same X,Y. The PNGs need a
+    transparent background. With digits made of separate dots it empties
+    each dot, not the whole digit.
 - **Complication**: a corner (its Position) and several choices. Double-click
   the box or *edit* to enter a choice. Each choice has an it/en name and
   *Touch opens*.
@@ -120,6 +127,11 @@ For any .bin it tells what it contains and **extracts the pictures**
 (folder `<name>_images`, a sub-folder per face, each list ready to be copied
 into `images/`). It does not turn it into a project: Pills Maker is for
 making your own watchfaces. Respect the work of other authors.
+
+If the .bin contains **scripts** (programs in Lua that run on the band), a
+warning says so, before the extraction too. Pills Maker does not check what
+they do and does not extract them: install such a watchface only if you
+trust its author. Watchfaces made with Pills Maker never contain scripts.
 
 Command line: `python -m pills info|extract|compile|compare` (`--lang it`).
 
