@@ -89,6 +89,12 @@ rounded ends.
     in the AOD just use the new list at the same X,Y. The PNGs need a
     transparent background. With digits made of separate dots it empties
     each dot, not the whole digit.
+  - **Complication in the AOD**: in the AOD, *+ Complication A (from the
+    face)* repeats that complication, and the band shows in the AOD the
+    choice made in the gear menu (e.g. the language of the weekday). In the
+    AOD only pictures and positions can be changed; names, order and number
+    of the choices follow the face. Tested on the Band 11, not yet on the
+    Band 10; for now not together with styles.
 - **Complication**: a corner (its Position) and several choices. Double-click
   the box or *edit* to enter a choice. Each choice has an it/en name and
   *Touch opens*.

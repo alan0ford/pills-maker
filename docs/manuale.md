@@ -91,6 +91,12 @@ con le estremità arrotondate.
     quindi nell'AOD basta usare la lista nuova alle stesse X,Y. Servono PNG
     con lo sfondo trasparente. Con cifre fatte di puntini staccati svuota
     ogni puntino, non la cifra intera.
+  - **Complicazione nell'AOD**: nell'AOD, *+ Complicazione A (dal quadrante)*
+    ripete quella complicazione, e la band mostra nell'AOD la scelta fatta
+    dall'ingranaggio (es. la lingua del giorno). Nell'AOD si cambiano solo
+    immagini e posizioni; nomi, ordine e numero delle scelte seguono il
+    quadrante. Provato sulla Band 11, non ancora sulla Band 10; per ora non
+    con gli stili.
 - **Complicazione**: un angolo (la sua Posizione) e più scelte. Doppio clic
   sul riquadro o *modifica* per entrare in una scelta. Ogni scelta ha nome
   it/en e *Al tocco apre*.

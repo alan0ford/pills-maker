@@ -725,10 +725,10 @@
   {
    "id": "stand_pct",
    "code": "1024",
-   "status": "official",
+   "status": "verified",
    "name": {
-    "en": "standing - % of goal (meaning unclear)",
-    "it": "in piedi - % obiettivo (significato da capire)"
+    "en": "standing - % of goal",
+    "it": "in piedi - % obiettivo"
    },
    "sim": {
     "min": 0,
@@ -810,12 +810,12 @@
   {
    "id": "sleep_duration",
    "code": "0828",
-   "status": "official",
+   "status": "verified",
    "name": {
     "en": "sleep duration",
     "it": "durata del sonno"
    },
-   "note": "Band 11 official faces",
+   "note": "verified on the Band 10, 08/11/2026 (hours, with a decimal)",
    "sim": {
     "min": 0,
     "max": 999,

@@ -206,10 +206,10 @@ function refreshHeader() {
   fb.append(h('button', {onclick: e => faceMenu(e), title: t('face.add')}, '+'));
   const f = face();
   (f.slots || []).forEach((slot, n) => {
-    const sel = h('select', {title: t('slot.show'), onchange: e => { S.choice[n] = +e.target.value; draw(); refreshProps(); }});
-    slot.choices.forEach((ch, k) => sel.append(h('option', {value: k}, slotName(n) + (k + 1) + ' ' + loc(labelTexts(ch.label)))));
-    sel.value = Math.min(S.choice[n] || 0, slot.choices.length - 1);
-    ss.append(h('span', {class: 'dim'}, slotName(n)), sel);
+    const sel = h('select', {title: t('slot.show'), onchange: e => { S.choice[slotKey(f, n)] = +e.target.value; draw(); refreshProps(); }});
+    slot.choices.forEach((ch, k) => sel.append(h('option', {value: k}, slotTag(f, n) + (k + 1) + ' ' + loc(labelTexts(choiceLabel(f, n, k))))));
+    sel.value = Math.min(S.choice[slotKey(f, n)] || 0, slot.choices.length - 1);
+    ss.append(h('span', {class: 'dim'}, slotTag(f, n)), sel);
   });
 }
 
@@ -290,11 +290,11 @@ function refreshList() {
   }
   const banner = $('#ctxBanner'); banner.innerHTML = ''; banner.style.display = 'none';
   if (S.ctx) {
-    const ch = f.slots[S.ctx.slot].choices[S.ctx.choice];
+    const tag = slotTag(f, S.ctx.slot), name = loc(labelTexts(choiceLabel(f, S.ctx.slot, S.ctx.choice)));
     const back = () => { S.ctx = null; S.sel = []; refreshAll(); };
-    bar.append(t('ctx.choice', slotName(S.ctx.slot), S.ctx.choice + 1, loc(labelTexts(ch.label))),
+    bar.append(t('ctx.choice', tag, S.ctx.choice + 1, name),
                h('button', {onclick: back}, t('ctx.back')));
-    banner.append(h('span', {}, t('ctx.banner', slotName(S.ctx.slot) + (S.ctx.choice + 1), loc(labelTexts(ch.label)) || t('slot.nolabel'))),
+    banner.append(h('span', {}, t('ctx.banner', tag + (S.ctx.choice + 1), name || t('slot.nolabel'))),
                   h('button', {onclick: back}, t('ctx.back')));
     banner.style.display = '';
   }
@@ -313,8 +313,8 @@ function refreshList() {
       const slot = (f.slots || [])[el.slot];
       (slot ? slot.choices : []).forEach((ch, k) => {
         box.append(h('div', {class: 'el sub', onclick: () => enterChoice(el.slot, k)},
-          h('span', {class: 't'}, '↳ ' + slotName(el.slot) + (k + 1)),
-          h('span', {class: 'n'}, loc(labelTexts(ch.label)) || t('slot.nolabel'))));
+          h('span', {class: 't'}, '↳ ' + slotTag(f, el.slot) + (k + 1)),
+          h('span', {class: 'n'}, loc(labelTexts(choiceLabel(f, el.slot, k))) || t('slot.nolabel'))));
       });
     }
   }
@@ -331,15 +331,41 @@ function selectEl(i, add) {
 }
 
 function enterChoice(slot, k) {
-  S.ctx = {slot: slot, choice: k}; S.choice[slot] = k; S.sel = []; S.sub = [];
+  S.ctx = {slot: slot, choice: k}; S.choice[slotKey(face(), slot)] = k; S.sel = []; S.sub = [];
   refreshAll();
 }
 
 function addMenu(ev) {
   const f = face();
   if (!f || f.verbatim) return;
-  const types = S.ctx ? ['image', 'number', 'image_list', 'hand', 'arc', 'bar', 'animation', 'row'] : ADDABLE;
-  popup(ev, types.map(ty => [typeName(ty), () => addElement(ty)]));
+  const types = S.ctx ? ['image', 'number', 'image_list', 'hand', 'arc', 'bar', 'animation', 'row'] :
+    ADDABLE.filter(ty => !f.aod || !['jump', 'slot', 'system_widget'].includes(ty));
+  popup(ev, types.map(ty => [typeName(ty), () => addElement(ty)]).concat(S.ctx ? [] : followItems()));
+}
+
+// AOD: the complications of the face that it does not repeat yet, as [text, action]
+function followItems() {
+  const f = face(), normal = normalFaces();
+  if (!f || !f.aod || f.verbatim || normal.length !== 1 || normal[0].verbatim) return [];
+  return (normal[0].slots || []).map((_, n) => n)
+    .filter(n => !(f.slots || []).some(s => s.follows === n))
+    .map(n => [t('aod.addslot', slotName(n)), () => followSlot(n)]);
+}
+
+// the AOD repeats complication n of the face: same place, same choices with a copy of
+// their elements, to be changed at will (other pictures, other positions)
+function followSlot(n) {
+  const f = face(), src = normalFaces()[0];
+  const box = src.elements.find(e => e.type === 'slot' && e.slot === n);
+  if (!box) return;
+  pushUndo();
+  f.slots = f.slots || [];
+  f.slots.push({follows: n, choices: src.slots[n].choices.map(ch => ({elements: clone(ch.elements || [])}))});
+  f.elements.push({x: box.x, y: box.y, type: 'slot', slot: f.slots.length - 1});
+  S.sel = [f.elements.length - 1]; S.sub = [];
+  setDirty(true);
+  markMoving();
+  refreshAll();
 }
 
 function addElement(type, at, extra) {
@@ -393,6 +419,7 @@ function removeSel() {
     const el = list[i];
     list.splice(i, 1);
     if (el.type === 'slot' && !S.ctx && f.slots) {
+      dropFollowers(f, el.slot);
       f.slots.splice(el.slot, 1);
       for (const e of f.elements) if (e.type === 'slot' && e.slot > el.slot) e.slot--;
       if (!f.slots.length) delete f.slots;
@@ -1133,7 +1160,7 @@ function slotForm(el) {
   const slot = (f.slots || [])[el.slot];
   const out = [];
   if (!slot) return out;
-  out.push(h('div', {class: 'nota'}, t('slot.note')));
+  out.push(h('div', {class: 'nota'}, f.aod ? t('aod.slot.note', slotTag(f, el.slot)) : t('slot.note')));
   // the corner where the elements of the choices start: the smallest x and y
   const starts = slot.choices.flatMap(ch => (ch.elements || []).map(c => [c.x || 0, c.y || 0]));
   if (starts.length) {
@@ -1142,15 +1169,25 @@ function slotForm(el) {
       out.push(h('div', {class: 'btnrow'}, h('button', {title: t('slot.fitcorner.tip'),
         onclick: () => change(() => { el.x = mx; el.y = my; }, true)}, t('slot.fitcorner', mx, my))));
   }
+  if (f.aod) {
+    slot.choices.forEach((ch, k) => out.push(...followRows(el.slot, k)));
+    return out;
+  }
   const apps = CAT.apps.slot.map(a => [String(parseInt(a.code, 16)),
     loc(a.label) + (a.status === 'verified' ? '' : ' (' + t('status.' + a.status) + ')')]);
+  // a change to the choices (order, copy, removal, a new one) is made in the AOD too
+  const both = fn => change(() => {
+    const same = followers(f, el.slot).filter(s => s.choices.length === slot.choices.length);
+    fn(slot.choices);
+    for (const s of same) fn(s.choices, true);
+  }, true);
   slot.choices.forEach((ch, k) => {
     out.push(h('div', {class: 'group'}, slotName(el.slot) + (k + 1) + (k === 0 ? ' · ' + t('slot.default') : ''),
       h('span', {class: 'sp'}),
       h('button', {onclick: () => enterChoice(el.slot, k)}, t('slot.edit')),
-      h('button', {title: t('el.up'), onclick: () => { if (k) change(() => { [slot.choices[k - 1], slot.choices[k]] = [slot.choices[k], slot.choices[k - 1]]; }, true); }}, '▲'),
-      h('button', {title: t('slot.dupchoice'), onclick: () => change(() => { const c = clone(ch); delete c.preview; slot.choices.splice(k + 1, 0, c); }, true)}, '⧉'),
-      h('button', {title: t('el.del'), onclick: () => { if (slot.choices.length > 1) change(() => slot.choices.splice(k, 1), true); }}, '✕')));
+      h('button', {title: t('el.up'), onclick: () => { if (k) both(l => { [l[k - 1], l[k]] = [l[k], l[k - 1]]; }); }}, '▲'),
+      h('button', {title: t('slot.dupchoice'), onclick: () => both(l => { const c = clone(l[k]); delete c.preview; l.splice(k + 1, 0, c); })}, '⧉'),
+      h('button', {title: t('el.del'), onclick: () => { if (slot.choices.length > 1) both(l => l.splice(k, 1)); }}, '✕')));
     ch.label = ch.label || {};
     out.push(fieldRow(t('slot.label.it'), textInput(ch.label, 'it', refreshHeader)));
     out.push(fieldRow(t('slot.label.en'), textInput(ch.label, 'en', refreshHeader)));
@@ -1158,11 +1195,21 @@ function slotForm(el) {
     if (ch.app && ch.app !== 4) out.push(h('div', {class: 'nota'}, t('slot.touch')));
     out.push(h('div', {class: 'nota'}, t('slot.count', (ch.elements || []).length)));
   });
-  out.push(h('button', {onclick: () => change(() => {
-    const n = slot.choices.length + 1;
-    slot.choices.push({label: {en: 'Choice ' + n, it: 'Scelta ' + n}, app: 4, elements: []});
-  }, true)}, t('slot.addchoice')));
+  out.push(h('button', {onclick: () => both((l, aod) => {
+    const n = l.length + 1;
+    l.push(aod ? {elements: []} : {label: {en: 'Choice ' + n, it: 'Scelta ' + n}, app: 4, elements: []});
+  })}, t('slot.addchoice')));
   return out;
+}
+
+// one choice of a complication of the AOD: only its elements can be changed here
+function followRows(n, k) {
+  const f = face(), ch = f.slots[n].choices[k];
+  const name = loc(labelTexts(choiceLabel(f, n, k))) || t('slot.nolabel');
+  return [h('div', {class: 'lstrow sub'},
+    h('span', {class: 'nm', onclick: () => enterChoice(n, k)}, slotTag(f, n) + (k + 1) + ' · ' + name),
+    h('span', {class: 'dim'}, t('slot.count', (ch.elements || []).length)),
+    h('button', {onclick: () => enterChoice(n, k)}, t('slot.edit')))];
 }
 
 function projectForm() {
@@ -1228,8 +1275,21 @@ function stylesPanel() {
 // Watchface panel: the complications of this face, with their choices
 function slotsPanel() {
   const f = face();
-  if (!f || f.aod || f.verbatim) return [];
+  if (!f || f.verbatim) return [];
   const out = [h('div', {class: 'group'}, t('pan.slots'))];
+  if (f.aod) {
+    (f.slots || []).forEach((slot, n) => {
+      const i = f.elements.findIndex(e => e.type === 'slot' && e.slot === n);
+      out.push(h('div', {class: 'lstrow'},
+        h('span', {class: 'nm', onclick: () => { S.sel = [i]; refreshAll(); }}, t('type.slot') + ' ' + slotTag(f, n)),
+        h('span', {class: 'dim'}, t('slot.nchoices', slot.choices.length))));
+      slot.choices.forEach((ch, k) => out.push(...followRows(n, k)));
+    });
+    const add = followItems();
+    if (add.length) out.push(h('div', {class: 'btnrow'}, ...add.map(([txt, fn]) => h('button', {onclick: fn}, txt))));
+    out.push(h('div', {class: 'nota'}, t(normalFaces().length > 1 ? 'aod.slots.styles' : 'aod.slots.note')));
+    return out;
+  }
   (f.slots || []).forEach((slot, n) => {
     const i = f.elements.findIndex(e => e.type === 'slot' && e.slot === n);
     out.push(h('div', {class: 'lstrow'},
@@ -1364,6 +1424,10 @@ function runChecks() {
       for (const k of ['images', 'frames']) {
         if (el[k] && !frames(el[k]).length && !band) out.push(t('chk.missing', where, el[k]));
       }
+      if (el.type === 'image_list' && el.images) {
+        const n = frames(el.images).length, v = (el.thresholds || []).length;
+        if (n && n !== v) out.push(t('chk.thresholds.el', where, baseName(el.images), n, v));
+      }
       if (el.min_data && !el.indicator) out.push(t('chk.indicator.el', where));
       const need = {image: 'image', jump: 'image', hand: 'image', arc: 'texture', bar: 'texture',
                     number: 'images', image_list: 'images', animation: 'frames'}[el.type];
@@ -1414,7 +1478,7 @@ function runChecks() {
   (f.slots || []).forEach((slot, n) => {
     const corner = f.elements.find(e => e.type === 'slot' && e.slot === n);
     slot.choices.forEach((ch, k) => {
-      const where = slotName(n) + (k + 1);
+      const where = slotTag(f, n) + (k + 1);
       walk(ch.elements, where);
       coveredFills(ch.elements, where, out);
       for (const key of ['preview', 'frame']) {
@@ -1433,17 +1497,27 @@ function runChecks() {
   // complication zones that overlap (from Maker 10)
   const zones = (f.slots || []).map((_, n) => slotZone(f, n));
   zones.forEach((a, n) => {
-    if (!a) return;
+    if (!a || f.aod) return;        // no touch in the AOD
     zones.forEach((b, m) => {
       if (m > n && b && a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3])
-        out.push(t('chk.slotoverlap', slotName(n), slotName(m)));
+        out.push(t('chk.slotoverlap', slotTag(f, n), slotTag(f, m)));
     });
   });
   if (f.elements.filter(e => e.type === 'system_widget').length > 1) out.push(t('chk.twographs'));
   const rowNames = f.elements.filter(e => e.type === 'row').map(e => e.name || '');
   for (const n of new Set(rowNames.filter((n, i) => rowNames.indexOf(n) !== i))) out.push(t('chk.rowtwice', n));
   if (!S.proj.id) out.push(t('chk.noid'));
-  if (f.aod && (f.slots || []).length) out.push(t('chk.aodslots'));
+  // the complications of the AOD must match those of the only face
+  for (const a of S.proj.faces.filter(x => x.aod && !x.verbatim && (x.slots || []).length)) {
+    const normal = normalFaces();
+    if (normal.length !== 1) { out.push(t('chk.aodstyles')); continue; }
+    a.slots.forEach((s, n) => {
+      const src = (normal[0].slots || [])[s.follows];
+      if (!src) out.push(t('chk.aodlink', slotName(n)));
+      else if (src.choices.length !== s.choices.length)
+        out.push(t('chk.aodchoices', slotName(s.follows), s.choices.length, src.choices.length));
+    });
+  }
   // an empty AOD: the band takes the file but does not show the face (Band 11,
   // 29/11/2026) or restarts when it goes to AOD (Band 10, 29/10/2026)
   if (S.proj.faces.some(x => x.aod && !x.verbatim && !(x.elements || []).length)) out.push(t('chk.aodempty'));
@@ -1760,7 +1834,7 @@ function setupCanvas() {
     if (!S.proj || face().verbatim || S.ctx) return;
     const i = hit(canvasPoint(e));
     const el = i >= 0 ? curList()[i] : null;
-    if (el && el.type === 'slot') enterChoice(el.slot, Math.min(S.choice[el.slot] || 0, face().slots[el.slot].choices.length - 1));
+    if (el && el.type === 'slot') enterChoice(el.slot, Math.min(S.choice[slotKey(face(), el.slot)] || 0, face().slots[el.slot].choices.length - 1));
   });
   cv.addEventListener('mousedown', e => {
     if (!S.proj || face().verbatim) return;
@@ -1982,39 +2056,60 @@ function loaded(r) {
 }
 
 // pictures written with the project: face previews and the pictures of the
-// complication menu (each choice drawn alone, at 63 % of the slot)
-function makePreviews() {
+// complication menu (each choice drawn alone, at 63 % of the slot). The frame, empty, is
+// as large as the slot: it seems to be what the finger must hit in the gear menu. At 63 %
+// a small slot was hard to pick; as large as the slot, as in the official Band 11 faces,
+// it is easy (wrist, Band 11, 29/12/2026).
+async function makePreviews() {
   const pngs = {};
+  // no preview is made for the AOD: forget one of ours whose file is gone
+  for (const f of S.proj.faces) {
+    if (f.aod && !f.verbatim && autoPicture(f.preview) && !S.res.images.some(x => x.path === f.preview)) delete f.preview;
+  }
   if (!S.previews) return pngs;
-  S.proj.faces.forEach((f, i) => {
-    if (f.verbatim || f.aod) return;
+  for (const [i, f] of S.proj.faces.entries()) {
+    if (f.verbatim || f.aod) continue;
     const rel = f.preview || 'images/preview_' + (i + 1) + '.png';
     pngs[rel] = renderPreview(f);
     f.preview = rel;
-    (f.slots || []).forEach((slot, n) => {
+    for (const [n, slot] of (f.slots || []).entries()) {
       const z = slotZone(f, n);
-      slot.choices.forEach((ch, k) => {
+      for (const [k, ch] of slot.choices.entries()) {
         const pv = renderChoicePreview(f, n, ch);
-        if (!pv) return;
+        if (!pv) continue;
         const r1 = 'images/slot_' + (i + 1) + slotName(n) + (k + 1) + '.png';
         pngs[r1] = pv.png; ch.preview = r1;
-        // the frame: made the first time, and made again if our own transparent one went missing
+        // the frame: made the first time, and made again if our own transparent one went
+        // missing or if the zone has another size now
         const fr = 'images/slot_' + (i + 1) + slotName(n) + '_frame.png';
-        if (!ch.frame || (ch.frame === fr && !S.res.images.some(x => x.path === fr))) {
-          pngs[fr] = transparentPng(pv.w, pv.h); ch.frame = fr;
+        if (!ch.frame || (ch.frame === fr && !pngs[fr] && await staleFrame(fr, z[2], z[3]))) {
+          pngs[fr] = transparentPng(z[2], z[3]); ch.frame = fr;
         }
         if (ch.app && ch.app !== 4 && z) ch.touch = [z[2], z[3]];
         if (!ch.app || ch.app === 4) delete ch.touch;
-      });
-    });
-  });
+      }
+    }
+  }
   return pngs;
+}
+
+// Our own frame has to be made again: it is missing, or it is empty (transparent) and
+// not w×h. A frame drawn by hand over ours is kept.
+async function staleFrame(rel, w, h) {
+  const im = S.res.images.find(x => x.path === rel);
+  if (!im) return true;
+  if (im.w === w && im.h === h) return false;
+  try {
+    const px = (await loadPixels(rel)).data.data;
+    for (let i = 3; i < px.length; i += 4) if (px[i]) return false;
+  } catch (e) { /* unreadable: make it again */ }
+  return true;
 }
 
 async function save() {
   if (!S.proj) return false;
   try {
-    const pngs = makePreviews();
+    const pngs = await makePreviews();
     const r = await api('/api/save', {path: S.path, project: S.proj, pngs: pngs});
     S.res = r.resources;
     PIC.cache = {}; PIC.stamp++;

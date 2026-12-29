@@ -353,7 +353,7 @@ def decode_t9(d, wide=False):
         o["frame"] = _get(d, p, "img")
         p += 4
         if p + 4 <= len(d):
-            o["touch_w"], o["touch_h"] = struct.unpack_from("<HH", d, p)
+            o["touch_h"], o["touch_w"] = struct.unpack_from("<HH", d, p)
         return _finish(o, d, enc)
     n = struct.unpack_from("<H", d, 40)[0]
     if len(d) != 52 and len(d) == 52 + step * n:
@@ -395,7 +395,9 @@ def encode_t9(o, wide=False):
         _put(b, p, "img", o.get("frame"))
         p += 4
         if tail:
-            struct.pack_into("<HH", b, p, o["touch_w"], o["touch_h"])
+            # height first, as in the rows: 120917347681 has w="198" h="126" in its
+            # manifest and 126, 198 here (written the other way round until 29/12/2026)
+            struct.pack_into("<HH", b, p, o["touch_h"], o["touch_w"])
         return _apply_patch(b, o)
     if k == "row":
         n = len(o["children"])

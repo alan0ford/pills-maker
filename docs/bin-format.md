@@ -266,6 +266,16 @@ In both formats, the placeholder element
 positions inside the choices are relative to it, **unsigned**: an element
 above or left of the corner disappears (**verified**).
 
+**Complication in the AOD.** In three of the four official `0x0903` files with
+complications and an AOD (120917425786, 120917429585, 120917429925) the AOD
+has slots of its own, tied to those of the face by the slot id. In `0x0800`
+there is no id and no official file has a slot in the AOD, yet it works:
+**verified** on the Band 11 (29/12/2026, both formats), the AOD shows the
+choice picked for the face. In that test the repeated slot was the first
+group both on the face and in the AOD, with the same choices in the same
+order; how the band pairs them in `0x0800` is not known, so Pills Maker
+always writes that shape. Not tried: Band 10, faces with styles.
+
 System graph (steps / heart-rate histogram drawn by the band): 12 bytes
 `00 00 30 00 92 0C 00 00 00 00 00 00` (**verified**). Together with a
 complication it works in a file of ours too (**verified**, sample2_pills,
@@ -278,7 +288,13 @@ together with styles it is only **official** (120917353510).
 image for the gear screen, `+40` u16 number of elements, `+42` u16 app to
 open (`0x0004` = none), `+44` per element: x u16, y u16, index u24, type
 u8; then the frame image; then, if the app is not `0x0004`, the touch area
-width and height (u16 each). Apps tested on the wrist (Band 11, 26/11/2026):
+height and width (u16 each, height first: 120917347681 has `w="198" h="126"`
+in its manifest and 126, 198 here; Pills Maker wrote them the other way round
+up to 1.1.0). The frame image (`editBox` in the manifest) is as large as the
+preview in the official Band 10 files (about 63 % of the slot), as the whole
+slot in most Band 11 ones: it seems to be the area to touch in the gear menu.
+As large as the slot, a small slot is easy to pick (**verified**, Band 11,
+29/12/2026). Apps tested on the wrist (Band 11, 26/11/2026):
 `0x1137` activity and `0x1057` heart rate open their app, `0x1004` (seen in
 official files, battery) opens nothing (confirmed on 29/11/2026). A slot
 with four choices works (**verified**, Band 11, 29/11/2026). A hand inside a choice works, also

@@ -6,7 +6,7 @@ the band installs.
 
 *Italiano più sotto.*
 
-> **Version 1.1.0.** Watchfaces made with it (format `0x0800`) are
+> **Version 1.2.0.** Watchfaces made with it (format `0x0800`) are
 > tested on the Band 10 and 11. Read the [disclaimer](#disclaimer) before
 > installing anything on your band.
 
@@ -93,7 +93,7 @@ GNU General Public License v3.0 or later: see `LICENSE`.
 
 Editor e compilatore di quadranti per **Xiaomi Smart Band 10 e 11**: si
 costruisce il quadrante nell'editor e lo si compila nel `.bin` che la band
-installa. **Versione 1.1.0.**
+installa. **Versione 1.2.0.**
 
 - Serve solo Python 3.7 o più recente; si avvia con un doppio clic su
   `Pills_Maker.bat` (Linux, macOS: `sh pills_maker.sh`).

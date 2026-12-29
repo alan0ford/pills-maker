@@ -289,6 +289,11 @@ class _Loader(object):
             raise ProjectError(msg)
         return p
 
+    def gone(self, rel):
+        """A picture of the editor (preview or frame) that is not in the folder."""
+        return bool(AUTO_PICTURE.match(rel.replace("\\", "/"))) and \
+            not os.path.exists(os.path.join(self.folder, rel))
+
     def read(self, rel, name=None):
         """One PNG of the project (name: a picture inside the list folder rel)."""
         path = os.path.join(self._path(rel), name) if name else self._path(rel)
@@ -303,6 +308,10 @@ class _Loader(object):
             frames = images.frames_from_pngs([self.read(rel)])
             self.cache[key] = images.encode_block(images.ImageBlock(frames, False))
         return self.cache[key]
+
+    def count(self, rel):
+        """How many pictures there are in a list folder."""
+        return sum(n.lower().endswith(".png") for n in os.listdir(self._path(rel)))
 
     def list(self, rel):
         key = ("l", rel)
@@ -506,10 +515,16 @@ class _FaceCompiler(object):
                     raise ProjectError(tr("cerr.threshold", k + 1, repr(v)))
                 if not -0x80000000 <= v <= 0x7FFFFFFF:
                     raise ProjectError(tr("cerr.threshold", k + 1, v))
+            count = self.L.count(_need(el, "images"))
+            if count != len(thr):
+                self.warn(tr("cwarn.thresholds", el["images"], count, len(thr)))
             o.update({"kind": "imagelist", "images": self.lst(_need(el, "images")),
                       "thresholds": [int(v) for v in thr], "mode": el.get("mode", 0x200)})
         elif t == "hand":
             px, py = el.get("pivot", [0, 0])
+            # update interval in ms: 1000 in the faces whose second hand was seen working
+            # on the wrist (Rotate, Rotate2); it used to be left at 0
+            o.setdefault("param", 1000)
             o.update({"kind": "hand", "image": self.img(_need(el, "image")), "pivot_x": px, "pivot_y": py,
                       "turn_value": el.get("turn_value", 60),
                       "turn_angle": _decideg(el.get("turn_angle", 360))})
@@ -637,8 +652,10 @@ class _FaceCompiler(object):
         f.aod = 1 if (face.get("aod") and long_faces) else 0
         f.flag = face.get("bin", {}).get("flag", 0x80000000 if long_faces else 0)
         f.name = face.get("title", "").encode("utf-8")
-        if face.get("preview"):
-            f.preview = self.at(tr("cerr.preview"), self.L.image, face["preview"])
+        rel = face.get("preview")
+        # the editor makes no preview for the AOD: one of its own that is gone is not needed
+        if rel and not (face.get("aod") and self.L.gone(rel)):
+            f.preview = self.at(tr("cerr.preview"), self.L.image, rel)
         if "verbatim" in face:
             for name, rows in face["verbatim"].items():
                 t = container.SECTION_NAMES.index(name)
@@ -660,12 +677,13 @@ class _FaceCompiler(object):
                 origin[el["slot"]] = (el["x"], el["y"])
         groups = []
         for n, slot in enumerate(slots):
+            shown = slot.get("shown", n + 1)          # its number in the editor (_link_aod)
             if n not in origin:
-                raise ProjectError(tr("cerr.slot_placeholder", n + 1))
+                raise ProjectError(tr("cerr.slot_placeholder", shown))
             sx, sy = origin[n]
             starts = [(e["x"], e["y"]) for c in slot["choices"] for e in c.get("elements", [])]
             fit = (min([sx] + [a for a, b in starts]), min([sy] + [b for a, b in starts]))
-            items = [self.at(tr("cerr.choice", n + 1, m + 1), self.choice, ch, sx, sy, fit)
+            items = [self.at(tr("cerr.choice", shown, m + 1), self.choice, ch, sx, sy, fit)
                      for m, ch in enumerate(slot["choices"])]
             groups.append(blocks.encode_group({"kind": "choices", "items": items,
                                                "slot_id": slot.get("id", n + 1)}, self.wide))
@@ -824,6 +842,47 @@ def size_warnings(n):
     return []
 
 
+def _link_aod(proj):
+    """Complications of the AOD. Each one repeats one of the face ("follows": its number
+    there, from 0) and the band shows in the AOD the choice picked for the face: verified on
+    the wrist on the Band 11, 29/12/2026, format 0x0800 (Rotate2_AOD_0800). No official
+    0x0800 file does it, and how the band pairs the two is not known: here the .bin is
+    given the shape of that test, the repeated complications first and in the same order on
+    the face and in the AOD, with the same names, menu pictures and number of choices."""
+    normal = [f for f in proj["faces"] if not f.get("aod")]
+    for i, aod in enumerate(proj["faces"]):
+        if not aod.get("aod") or "verbatim" in aod or not aod.get("slots"):
+            continue
+        where = [_face_label(aod, i + 1)]
+        if len(normal) != 1:
+            raise ProjectError(tr("cerr.aod_styles"), where)       # not tried on the wrist
+        face = normal[0]
+        slots, first = face.get("slots", []), []
+        for n, s in enumerate(aod["slots"]):
+            k = s.get("follows")
+            if isinstance(k, bool) or not isinstance(k, int) or not 0 <= k < len(slots) or k in first:
+                raise ProjectError(tr("cerr.aod_link", n + 1), where)
+            if len(s["choices"]) != len(slots[k]["choices"]):
+                raise ProjectError(tr("cerr.aod_choices", k + 1, len(s["choices"]),
+                                      len(slots[k]["choices"])), where)
+            first.append(k)
+            s["shown"] = k + 1                                     # its number in the messages
+            for ch, src in zip(s["choices"], slots[k]["choices"]):
+                ch.pop("touch", None)
+                ch["app"] = 4
+                for key in ("label", "preview", "frame"):
+                    ch.pop(key, None)
+                    if src.get(key):
+                        ch[key] = src[key]
+        order = first + [k for k in range(len(slots)) if k not in first]
+        for k, s in enumerate(slots):
+            s["shown"] = k + 1
+        face["slots"] = [slots[k] for k in order]
+        for el in face["elements"]:
+            if el.get("type") == "slot":
+                el["slot"] = order.index(el["slot"])
+
+
 def compile_project(folder, proj=None):
     """Project folder -> (Container, warnings)."""
     if proj is None:
@@ -837,6 +896,7 @@ def compile_project(folder, proj=None):
             warnings.append(msg)
 
     _round_whole(proj, warn)
+    _link_aod(proj)
 
     pkg = proj.get("package", {})
     long_faces = pkg.get("long_faces", _rule_long(proj))

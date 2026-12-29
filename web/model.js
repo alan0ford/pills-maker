@@ -102,7 +102,7 @@ function describe(el) {
     case 'number': return dataLabel(el.data) + (bandFont(el) ? ' · Aa' : '');
     case 'image_list': case 'hand': case 'arc': case 'bar': return dataLabel(el.data);
     case 'row': return el.name || '';
-    case 'slot': return slotName(el.slot);
+    case 'slot': return slotTag(face(), el.slot);
     case 'image_list_static': return baseName(el.images);
     case 'raw': return el.section;
   }
@@ -110,6 +110,52 @@ function describe(el) {
 }
 
 function slotName(n) { return String.fromCharCode(65 + (n || 0)); }
+
+// A complication of the AOD repeats one of the face ("follows": its number there): the
+// band shows in the AOD the choice picked for the face (wrist, Band 11, 29/12/2026).
+// Its choices hold only the elements: names, order and touch are those of the face.
+function followed(f, n) {
+  const s = f && f.aod ? (f.slots || [])[n] : null;
+  return s && Number.isInteger(s.follows) ? s.follows : null;
+}
+
+// the number a complication is known by: in the AOD the one of the face it repeats
+function slotKey(f, n) { const k = followed(f, n); return k === null ? n : k; }
+
+function slotTag(f, n) { return slotName(slotKey(f, n)); }
+
+function normalFaces() { return S.proj.faces.filter(f => !f.aod); }
+
+// the names of choice k of complication n (in the AOD: those written on the face)
+function choiceLabel(f, n, k) {
+  const src = followed(f, n) === null ? f : normalFaces()[0];
+  const slot = src && (src.slots || [])[slotKey(f, n)];
+  const ch = slot && slot.choices[k];
+  return ch ? ch.label : null;
+}
+
+// the complications of the AOD that repeat complication n of face f
+function followers(f, n) {
+  const normal = normalFaces();
+  if (f.aod || normal.length !== 1) return [];
+  return S.proj.faces.filter(x => x.aod).flatMap(x => (x.slots || []).filter(s => s.follows === n));
+}
+
+// complication n leaves the face: its copies in the AOD go too, the others are renumbered
+function dropFollowers(f, n) {
+  if (f.aod || normalFaces().length !== 1) return;
+  for (const a of S.proj.faces.filter(x => x.aod && x.slots)) {
+    for (let i = a.slots.length - 1; i >= 0; i--) if (a.slots[i].follows === n) removeSlot(a, i);
+    for (const s of a.slots || []) if (s.follows > n) s.follows--;
+  }
+}
+
+function removeSlot(f, n) {
+  f.slots.splice(n, 1);
+  f.elements = f.elements.filter(e => !(e.type === 'slot' && e.slot === n));
+  for (const e of f.elements) if (e.type === 'slot' && e.slot > n) e.slot--;
+  if (!f.slots.length) delete f.slots;
+}
 
 function jumpLabel(code) {
   const j = CAT.apps.jumps.find(x => x.code.toLowerCase() === (code || '').toLowerCase());

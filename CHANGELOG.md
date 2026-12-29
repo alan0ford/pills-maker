@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.0 — 29/12/2026
+- **Complications in the AOD**: the always-on display can repeat a
+  complication of the face and follows the choice made in the gear menu (for
+  example the language of the weekday). In the AOD press *+ Complication A
+  (from the face)*, then change its pictures and positions at will. Choices
+  added, moved or removed on the face change in the AOD too. Tested on the
+  wrist on the Band 11, not yet on the Band 10; for now only with a watchface
+  without styles.
+- **Complications are easier to pick in the gear menu**: their frame is now as
+  large as the box, and is made again when the box changes size (it kept the
+  size it had the first time). A frame drawn by hand is kept. Tested on the
+  Band 11.
+- Fixed: the touch area that opens the app of a choice was written with width
+  and height swapped (it seems to be why long boxes answered only in a part).
+- Fixed: hands made in the editor are updated every second (the interval was
+  left at 0).
+- A list whose pictures and values ("From value") differ in number gets a
+  warning, in the editor and when compiling.
+- The preview of the AOD, not needed, no longer stops the compiler when its
+  file is gone.
+- The area outside the screen is easier to see over a black background.
+- Sleep duration and standing % are now marked as tested on the wrist.
+
+To get the two fixes in a watchface made with an earlier version, open it,
+save it and compile it again.
+
 ## 1.1.0 — 25/12/2026
 - **Outline for the AOD** (button next to **Aa** in the Pictures): from a
   list of digits, or any pictures with a transparent background, it makes the

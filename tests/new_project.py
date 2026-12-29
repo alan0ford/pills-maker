@@ -236,6 +236,8 @@ def main():
         assert kinds(f, container.WIDGETS) == {"digits": 6, "imagelist": 1, "hand": 2, "arc": 2, "bar": 1,
                                                "raw": 5}
         assert kinds(f, container.T9) == {"jump": 1, "row": 2, "choice": 2}
+        # touch area of a choice: height first, then width (as 120917347681)
+        assert any(e.data[-4:] == struct.pack("<HH", 60, 120) for e in f.sections[container.T9])
         band_font_blocks(f)
         assert kinds(f, container.GROUPS) == {"choices": 1, "system_widget": 1}
         assert len(f.sections[container.ANIMS]) == 1 and len(f.sections[container.LABELS]) == 2
@@ -281,6 +283,57 @@ def main():
         names = sorted(os.listdir(os.path.join(out, "face1")))
         assert "preview.png" in names and "img_000.png" in names and "list_000" in names
         assert rep["lists"] == 4 and rep["frames"] == 12 + 3 + 12 + 12
+        # hands: update interval 1000 ms, unless the project says otherwise
+        assert [w2[6] | w2[7] << 8 for w2 in (e.data for e in f.sections[container.WIDGETS])
+                if w2[3] >> 4 == 3] == [1000, 1000]
+        # a preview of the AOD that is gone does not stop the compiler; the one of a face does.
+        # A list with a wrong number of values gets a warning
+        import copy
+        p2 = copy.deepcopy(PROJECT)
+        p2["faces"][1]["preview"] = "images/preview_99.png"
+        lst = [e for e in p2["faces"][0]["elements"] if e["type"] == "image_list"][0]
+        lst["thresholds"] = lst["thresholds"][:1]
+        project.save(d, p2)
+        c5, warn5 = project.compile_project(d)
+        assert c5.faces[1].preview is None and len(warn5) == len(warn) + 1
+        p2["faces"][0]["preview"] = "images/preview_98.png"
+        project.save(d, p2)
+        try:
+            project.compile_project(d)
+            raise AssertionError("missing preview of a face not noticed")
+        except project.ProjectError:
+            pass
+        # the AOD repeats the second complication of the face: in the .bin it comes first on
+        # both, with the names, menu pictures and number of choices of the face
+        p3 = copy.deepcopy(PROJECT)
+        f3, a3 = p3["faces"]
+        second = {"choices": [{"label": {"en": "One"}, "app": 4, "elements": [
+                      {"type": "number", "x": 30, "y": 400, "data": "steps", "digits": 5, "images": "images/digits/"}]},
+                  {"label": {"en": "Two"}, "app": 0x1137, "touch": [90, 40], "elements": [
+                      {"type": "number", "x": 30, "y": 400, "data": "calories", "digits": 4, "images": "images/digits/"}]}]}
+        f3["slots"].append(second)
+        f3["elements"].append({"type": "slot", "x": 30, "y": 400, "slot": 1})
+        a3["slots"] = [{"follows": 1, "choices": [{"elements": ch["elements"]} for ch in second["choices"]]}]
+        a3["elements"].append({"type": "slot", "x": 30, "y": 390, "slot": 0})
+        project.save(d, p3)
+        c6, _ = project.compile_project(d)
+        c6 = container.read(container.write(c6))
+
+        def names(face, n):
+            t9 = dict((e.index, e.data) for e in face.sections[container.T9])
+            lab = dict((e.index, dict(blocks.decode(6, e.data)["texts"])["en"]) for e in face.sections[container.LABELS])
+            group = blocks.decode(8, face.sections[container.GROUPS][n].data)
+            return [(lab[q["label"]], q["app"]) for q in (blocks.decode(9, t9[i]) for i in group["items"])]
+        assert names(c6.faces[0], 0) == [("One", 4), ("Two", 0x1137)]
+        assert names(c6.faces[1], 0) == [("One", 4), ("Two", 4)]
+        assert names(c6.faces[0], 1)[0][0] == "Steps"
+        at = dict((q["index"], (q["x"], q["y"])) for q in (blocks.decode(0, e.data) for e in
+                  c6.faces[0].sections[container.ELEMENTS]) if q["type"] == 8)
+        assert at[0] == (30, 400) and at[1] != at[0]                   # the boxes stay where they were
+        must_fail(d, lambda p, d: (p.update(copy.deepcopy(p3)), p["faces"][1]["slots"][0]["choices"].pop()), ["1", "2"])
+        must_fail(d, lambda p, d: (p.update(copy.deepcopy(p3)), p["faces"][1]["slots"][0].update(follows=7)), ["AOD"])
+        must_fail(d, lambda p, d: (p.update(copy.deepcopy(p3)), p["faces"].insert(1, copy.deepcopy(p["faces"][0]))), ["styles"])
+        project.save(d, PROJECT)
         # scripts: none in our files; a .bin with one gets the warning
         assert extract.script_warning(c2) == ""
         body, name = b"print(1)", b"lua/main.lua"

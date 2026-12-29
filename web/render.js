@@ -550,7 +550,7 @@ function slotOf(face, n) { return (face.slots || [])[n]; }
 function activeChoice(face, n) {
   const slot = slotOf(face, n);
   if (!slot || !slot.choices.length) return null;
-  const k = Math.min(S.choice[n] || 0, slot.choices.length - 1);
+  const k = Math.min(S.choice[slotKey(face, n)] || 0, slot.choices.length - 1);
   return slot.choices[k];
 }
 
@@ -577,7 +577,7 @@ function drawSlot(ctx, el, opts) {
     ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#ffb454';
     ctx.strokeRect(z[0] + .5, z[1] + .5, z[2] - 1, z[3] - 1);
     ctx.fillStyle = '#ffb454'; ctx.font = '10px sans-serif';
-    ctx.fillText(slotName(el.slot), z[0] + 3, z[1] + 11);
+    ctx.fillText(slotTag(face, el.slot), z[0] + 3, z[1] + 11);
     ctx.restore();
   }
   return z;
@@ -631,7 +631,7 @@ function drawSlotAnchors(ctx, face) {
     // the corner of the complication
     ctx.fillStyle = '#ffb454';
     ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 9, sy); ctx.lineTo(sx, sy + 9); ctx.closePath(); ctx.fill();
-    tag(t('anchor.corner', slotName(el.slot), sx, sy), sx + 10, sy + 1, '#ffb454');
+    tag(t('anchor.corner', slotTag(face, el.slot), sx, sy), sx + 10, sy + 1, '#ffb454');
     marks.forEach((m, i) => tag(m[0], m[1], m[2] + 12 + i * 12, m[3]));
     ctx.restore();
   }
@@ -676,13 +676,21 @@ function pillPath(ctx) {
   ctx.closePath();
 }
 
+// the corners outside the screen: grey, not black, and with a thin line along the
+// curve, to be seen also over a black picture as large as the screen
 function edgesOverlay(ctx) {
   ctx.save();
-  ctx.fillStyle = '#000000b0';
   ctx.beginPath();
   ctx.rect(0, 0, SCREEN[0], SCREEN[1]);
   pillPath(ctx);
+  ctx.fillStyle = '#4a4d55d0';
   ctx.fill('evenodd');
+  ctx.clip('evenodd');               // the line stays outside: no pixel of the face is covered
+  ctx.beginPath();
+  pillPath(ctx);
+  ctx.strokeStyle = '#a0a5b0';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.restore();
 }
 
