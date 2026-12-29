@@ -10,6 +10,8 @@ the band installs.
 > tested on the Band 10 and 11. Read the [disclaimer](#disclaimer) before
 > installing anything on your band.
 
+![The editor with a watchface open](docs/images/editor.png)
+
 ## Starting
 
 You need Python 3.7 or later, nothing else. Double-click `Pills_Maker.bat`
@@ -50,6 +52,29 @@ python -m pills extract face.bin [folder]
 python -m pills compile MyFace [MyFace.bin]
 python -m pills compare a.bin b.bin
 ```
+
+## Screenshots
+
+The watchface in the pictures is *Rotate2*, made with Pills Maker. Click a
+picture to enlarge it.
+
+**Complications.** A complication is a box whose content is picked on the
+band, from the gear menu. Here one of its choices, the steps, is being
+edited: the rest of the face stays below, dimmed.
+
+![Editing a choice of a complication](docs/images/complication.png)
+
+**Always-on display.** The AOD is a face of its own, with fewer elements. It
+can repeat a complication of the main face: here the weekday, in the
+language picked on the band.
+
+![The always-on display](docs/images/aod.png)
+
+**Digits from a font.** The **Aa** button makes the pictures of digits and
+words from a TTF or OTF file, tries them in the pill and tells whether their
+size suits the band.
+
+![Making the digits from a font file](docs/images/digits-from-a-font.png)
 
 ## How it was made
 
